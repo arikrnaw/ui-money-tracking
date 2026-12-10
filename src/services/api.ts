@@ -1,0 +1,287 @@
+import { apiClient } from '@/lib/axios'
+import type {
+  AnalyticsOverview,
+  ApiEnvelope,
+  AuditLog,
+  AuthResponse,
+  Budget,
+  CashflowTrendItem,
+  Category,
+  CategoryBreakdownResponse,
+  Debt,
+  Household,
+  RecurringRule,
+  SavingGoal,
+  Tag,
+  Transaction,
+  User,
+  Wallet,
+  WalletSummary,
+} from '@/types/api'
+
+export const authApi = {
+  register: async (payload: { email: string; password: string; full_name: string; household_name?: string }) => {
+    const res = await apiClient.post<ApiEnvelope<AuthResponse>>('/auth/register', payload)
+    return res.data.data
+  },
+  login: async (payload: { email: string; password: string }) => {
+    const res = await apiClient.post<ApiEnvelope<AuthResponse>>('/auth/login', payload)
+    return res.data.data
+  },
+  logout: async (refresh_token?: string) => {
+    await apiClient.post('/auth/logout', { refresh_token })
+  },
+  me: async () => {
+    const res = await apiClient.get<ApiEnvelope<{ user: User; households: Household[] }>>('/auth/me')
+    return res.data.data
+  },
+  updateProfile: async (payload: Partial<Pick<User, 'full_name' | 'default_currency' | 'locale'>>) => {
+    const res = await apiClient.patch<ApiEnvelope<User>>('/auth/me', payload)
+    return res.data.data
+  },
+  changePassword: async (payload: { current_password: string; new_password: string }) => {
+    const res = await apiClient.post<ApiEnvelope<{ changed: boolean }>>('/auth/change-password', payload)
+    return res.data.data
+  },
+}
+
+export const householdsApi = {
+  list: async () => {
+    const res = await apiClient.get<ApiEnvelope<Household[]>>('/households')
+    return res.data.data
+  },
+  detail: async (id: string) => {
+    const res = await apiClient.get<ApiEnvelope<Household>>(`/households/${id}`)
+    return res.data.data
+  },
+  create: async (payload: { name: string; base_currency?: string; monthly_cutoff_day?: number }) => {
+    const res = await apiClient.post<ApiEnvelope<Household>>('/households', payload)
+    return res.data.data
+  },
+  update: async (id: string, payload: { name?: string; base_currency?: string; monthly_cutoff_day?: number }) => {
+    const res = await apiClient.patch<ApiEnvelope<Household>>(`/households/${id}`, payload)
+    return res.data.data
+  },
+  inviteMember: async (id: string, payload: { email: string; role: 'owner' | 'editor' | 'viewer' }) => {
+    const res = await apiClient.post(`/households/${id}/members`, payload)
+    return res.data.data
+  },
+  updateMemberRole: async (id: string, memberId: string, role: 'owner' | 'editor' | 'viewer') => {
+    const res = await apiClient.patch(`/households/${id}/members/${memberId}`, { role })
+    return res.data.data
+  },
+  removeMember: async (id: string, memberId: string) => {
+    const res = await apiClient.delete(`/households/${id}/members/${memberId}`)
+    return res.data.data
+  },
+}
+
+export const walletsApi = {
+  list: async (body: Record<string, unknown> = {}) => {
+    const res = await apiClient.post<ApiEnvelope<Wallet[]>>('/wallets/list', body)
+    return res.data
+  },
+  summary: async () => {
+    const res = await apiClient.get<ApiEnvelope<WalletSummary>>('/wallets/summary')
+    return res.data.data
+  },
+  create: async (payload: Partial<Wallet>) => {
+    const res = await apiClient.post<ApiEnvelope<Wallet>>('/wallets', payload)
+    return res.data.data
+  },
+  update: async (id: string, payload: Partial<Wallet>) => {
+    const res = await apiClient.patch<ApiEnvelope<Wallet>>(`/wallets/${id}`, payload)
+    return res.data.data
+  },
+  adjust: async (id: string, payload: { target_balance: number; notes?: string }) => {
+    const res = await apiClient.post<ApiEnvelope<Wallet>>(`/wallets/${id}/adjust`, payload)
+    return res.data.data
+  },
+  remove: async (id: string) => {
+    const res = await apiClient.delete(`/wallets/${id}`)
+    return res.data.data
+  },
+}
+
+export const categoriesApi = {
+  list: async (body: Record<string, unknown> = {}) => {
+    const res = await apiClient.post<ApiEnvelope<Category[]>>('/categories/list', { limit: 100, ...body })
+    return res.data.data
+  },
+  create: async (payload: Partial<Category>) => {
+    const res = await apiClient.post<ApiEnvelope<Category>>('/categories', payload)
+    return res.data.data
+  },
+  update: async (id: string, payload: Partial<Category>) => {
+    const res = await apiClient.patch<ApiEnvelope<Category>>(`/categories/${id}`, payload)
+    return res.data.data
+  },
+  remove: async (id: string) => {
+    const res = await apiClient.delete(`/categories/${id}`)
+    return res.data.data
+  },
+}
+
+export const tagsApi = {
+  list: async () => {
+    const res = await apiClient.get<ApiEnvelope<Tag[]>>('/tags')
+    return res.data.data
+  },
+  create: async (payload: { name: string; color?: string }) => {
+    const res = await apiClient.post<ApiEnvelope<Tag>>('/tags', payload)
+    return res.data.data
+  },
+  remove: async (id: string) => {
+    const res = await apiClient.delete(`/tags/${id}`)
+    return res.data.data
+  },
+}
+
+export const transactionsApi = {
+  list: async (body: Record<string, unknown> = {}) => {
+    const res = await apiClient.post<ApiEnvelope<Transaction[]>>('/transactions/list', body)
+    return res.data
+  },
+  create: async (payload: Record<string, unknown>) => {
+    const res = await apiClient.post<ApiEnvelope<Transaction>>('/transactions', payload)
+    return res.data.data
+  },
+  update: async (id: string, payload: Record<string, unknown>) => {
+    const res = await apiClient.patch<ApiEnvelope<Transaction>>(`/transactions/${id}`, payload)
+    return res.data.data
+  },
+  remove: async (id: string) => {
+    const res = await apiClient.delete(`/transactions/${id}`)
+    return res.data.data
+  },
+  exportCsv: async (body: Record<string, unknown> = {}) => {
+    const res = await apiClient.post('/transactions/export', body, { responseType: 'blob' })
+    return res.data as Blob
+  },
+}
+
+export const budgetsApi = {
+  list: async (body: { period_year: number; period_month: number; period_type?: string }) => {
+    const res = await apiClient.post<ApiEnvelope<Budget[]>>('/budgets/list', body)
+    return res.data
+  },
+  create: async (payload: Record<string, unknown>) => {
+    const res = await apiClient.post<ApiEnvelope<Budget>>('/budgets', payload)
+    return res.data.data
+  },
+  update: async (id: string, payload: Record<string, unknown>) => {
+    const res = await apiClient.patch<ApiEnvelope<Budget>>(`/budgets/${id}`, payload)
+    return res.data.data
+  },
+  remove: async (id: string) => {
+    const res = await apiClient.delete(`/budgets/${id}`)
+    return res.data.data
+  },
+  copyPrevious: async (payload: { target_year: number; target_month: number }) => {
+    const res = await apiClient.post<ApiEnvelope<{ copied: number }>>('/budgets/copy-previous', payload)
+    return res.data.data
+  },
+}
+
+export const goalsApi = {
+  list: async (body: Record<string, unknown> = {}) => {
+    const res = await apiClient.post<ApiEnvelope<SavingGoal[]>>('/saving-goals/list', body)
+    return res.data
+  },
+  detail: async (id: string) => {
+    const res = await apiClient.get<ApiEnvelope<SavingGoal>>(`/saving-goals/${id}`)
+    return res.data.data
+  },
+  create: async (payload: Record<string, unknown>) => {
+    const res = await apiClient.post<ApiEnvelope<SavingGoal>>('/saving-goals', payload)
+    return res.data.data
+  },
+  update: async (id: string, payload: Record<string, unknown>) => {
+    const res = await apiClient.patch<ApiEnvelope<SavingGoal>>(`/saving-goals/${id}`, payload)
+    return res.data.data
+  },
+  contribute: async (id: string, payload: Record<string, unknown>) => {
+    const res = await apiClient.post<ApiEnvelope<SavingGoal>>(`/saving-goals/${id}/contribute`, payload)
+    return res.data.data
+  },
+  remove: async (id: string) => {
+    const res = await apiClient.delete(`/saving-goals/${id}`)
+    return res.data.data
+  },
+}
+
+export const debtsApi = {
+  list: async (body: Record<string, unknown> = {}) => {
+    const res = await apiClient.post<ApiEnvelope<Debt[]>>('/debts/list', body)
+    return res.data
+  },
+  detail: async (id: string) => {
+    const res = await apiClient.get<ApiEnvelope<Debt>>(`/debts/${id}`)
+    return res.data.data
+  },
+  create: async (payload: Record<string, unknown>) => {
+    const res = await apiClient.post<ApiEnvelope<Debt>>('/debts', payload)
+    return res.data.data
+  },
+  update: async (id: string, payload: Record<string, unknown>) => {
+    const res = await apiClient.patch<ApiEnvelope<Debt>>(`/debts/${id}`, payload)
+    return res.data.data
+  },
+  pay: async (id: string, payload: Record<string, unknown>) => {
+    const res = await apiClient.post<ApiEnvelope<Debt>>(`/debts/${id}/pay`, payload)
+    return res.data.data
+  },
+  remove: async (id: string) => {
+    const res = await apiClient.delete(`/debts/${id}`)
+    return res.data.data
+  },
+}
+
+export const recurringApi = {
+  list: async (body: Record<string, unknown> = {}) => {
+    const res = await apiClient.post<ApiEnvelope<RecurringRule[]>>('/recurring/list', body)
+    return res.data
+  },
+  create: async (payload: Record<string, unknown>) => {
+    const res = await apiClient.post<ApiEnvelope<RecurringRule>>('/recurring', payload)
+    return res.data.data
+  },
+  update: async (id: string, payload: Record<string, unknown>) => {
+    const res = await apiClient.patch<ApiEnvelope<RecurringRule>>(`/recurring/${id}`, payload)
+    return res.data.data
+  },
+  execute: async (id: string) => {
+    const res = await apiClient.post(`/recurring/${id}/execute`)
+    return res.data.data
+  },
+  remove: async (id: string) => {
+    const res = await apiClient.delete(`/recurring/${id}`)
+    return res.data.data
+  },
+}
+
+export const analyticsApi = {
+  overview: async (params?: { year?: number; month?: number }) => {
+    const res = await apiClient.get<ApiEnvelope<AnalyticsOverview>>('/analytics/overview', { params })
+    return res.data.data
+  },
+  cashflowTrend: async (months = 6) => {
+    const res = await apiClient.get<ApiEnvelope<CashflowTrendItem[]>>('/analytics/cashflow-trend', {
+      params: { months },
+    })
+    return res.data.data
+  },
+  categoryBreakdown: async (params?: { year?: number; month?: number; type?: 'income' | 'expense' }) => {
+    const res = await apiClient.get<ApiEnvelope<CategoryBreakdownResponse>>('/analytics/category-breakdown', {
+      params,
+    })
+    return res.data.data
+  },
+}
+
+export const auditLogsApi = {
+  list: async (body: { page?: number; limit?: number } = {}) => {
+    const res = await apiClient.post<ApiEnvelope<AuditLog[]>>('/audit-logs/list', body)
+    return res.data
+  },
+}
