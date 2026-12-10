@@ -316,7 +316,7 @@ export function WalletsPage() {
         open={Boolean(adjusting)}
         onOpenChange={(o) => !o && setAdjusting(null)}
         title={`Rekonsiliasi Saldo: ${adjusting?.name || ''}`}
-        description="Sistem akan otomatis mencatat transaksi penyesuaian selisih saldo."
+        description="Saldo aktual diperbarui langsung tanpa mengubah laporan Pemasukan / Pengeluaran bulanan."
         footer={
           <div className="flex justify-end gap-2">
             <GlassButton variant="glass" onClick={() => setAdjusting(null)}>
