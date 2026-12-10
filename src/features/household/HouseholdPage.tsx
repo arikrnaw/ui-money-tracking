@@ -109,7 +109,7 @@ export function HouseholdPage() {
             <div className="flex flex-wrap gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3">
               <GlassInput
                 type="email"
-                placeholder="Email anggota terdaftar (cth. partner@moneytracking.local)"
+                placeholder="Email anggota terdaftar (cth. pasangan@email.com)"
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
                 className="min-w-[200px] flex-1"

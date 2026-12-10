@@ -12,7 +12,3 @@ npm run build     # tsc -b && vite build
 ```
 
 Pastikan `api-money-tracking` berjalan di `http://localhost:9081` (atau sesuaikan `VITE_API_BASE_URL` di `.env`).
-
-## Akun Demo (Hasil Seed Backend)
-- **Email**: `demo@moneytracking.local`
-- **Password**: `Demo1234!`

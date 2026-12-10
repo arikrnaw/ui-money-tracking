@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation } from '@tanstack/react-query'
-import { ArrowRight, Lock, Mail, Sparkles, User, Wallet } from 'lucide-react'
+import { ArrowRight, Lock, Mail, User, Wallet } from 'lucide-react'
 import { toast } from 'sonner'
 import { authApi } from '@/services/api'
 import { useAuthStore } from '@/stores/auth.store'
@@ -15,8 +15,8 @@ export function LoginPage() {
   const setSession = useAuthStore((s) => s.setSession)
 
   const [mode, setMode] = useState<'login' | 'register'>('login')
-  const [email, setEmail] = useState('demo@moneytracking.local')
-  const [password, setPassword] = useState('Demo1234!')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [fullName, setFullName] = useState('')
   const [householdName, setHouseholdName] = useState('')
 
@@ -119,7 +119,7 @@ export function LoginPage() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="demo@moneytracking.local"
+                  placeholder="nama@email.com"
                   className="pl-9"
                 />
               </div>
@@ -146,28 +146,6 @@ export function LoginPage() {
               <ArrowRight className="h-4 w-4" />
             </GlassButton>
           </form>
-
-          {mode === 'login' && (
-            <div className="mt-5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3 text-xs text-[var(--muted-foreground)]">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 font-medium text-[var(--foreground)]">
-                  <Sparkles className="h-3.5 w-3.5 text-[var(--primary)]" />
-                  Akun Demo (Seed)
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail('demo@moneytracking.local')
-                    setPassword('Demo1234!')
-                  }}
-                  className="text-[11px] font-semibold text-[var(--primary)] hover:underline cursor-pointer"
-                >
-                  Isi Otomatis
-                </button>
-              </div>
-              <p className="mt-1 font-mono text-[11px]">demo@moneytracking.local / Demo1234!</p>
-            </div>
-          )}
         </GlassCard>
       </div>
     </div>
