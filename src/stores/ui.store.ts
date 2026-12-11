@@ -7,6 +7,37 @@ import type {
   Locale,
   ThemeMode,
 } from '@/constants/wallpapers'
+import type { UserUIPreferences } from '@/types/api'
+import { useAuthStore } from '@/stores/auth.store'
+import { apiClient } from '@/lib/axios'
+
+let syncTimer: ReturnType<typeof setTimeout> | null = null
+let pendingPrefs: UserUIPreferences = {}
+
+function queuePreferencesSync(patch: UserUIPreferences, immediate = false) {
+  if (!useAuthStore.getState().accessToken) return
+  pendingPrefs = { ...pendingPrefs, ...patch }
+  if (syncTimer) clearTimeout(syncTimer)
+
+  const flush = () => {
+    const toSend = pendingPrefs
+    pendingPrefs = {}
+    syncTimer = null
+    if (!Object.keys(toSend).length || !useAuthStore.getState().accessToken) return
+    apiClient
+      .patch('/auth/me', { ui_preferences: toSend })
+      .then((res) => {
+        const updatedUser = res.data?.data
+        if (updatedUser) useAuthStore.getState().setUser(updatedUser)
+      })
+      .catch(() => {
+        // keep local state even if offline
+      })
+  }
+
+  if (immediate) flush()
+  else syncTimer = setTimeout(flush, 450)
+}
 
 const THEME_KEY = 'money-ui-theme'
 const LOCALE_KEY = 'money-ui-locale'
@@ -142,6 +173,7 @@ export interface UIState {
   setLocale: (locale: Locale) => void
   toggleLocale: () => void
   togglePrivacyMode: () => void
+  hydrateFromUser: (prefs?: UserUIPreferences | null) => void
   updateAppearance: (patch: {
     glassIntensity?: GlassIntensity
     ambientBackdrop?: AmbientBackdrop
@@ -190,6 +222,7 @@ export const useUIStore = create<UIState>((set, get) => ({
     writeStorage(THEME_KEY, theme)
     const resolvedTheme = applyDomTheme(theme)
     set({ theme, resolvedTheme })
+    queuePreferencesSync({ theme })
   },
 
   syncSystemTheme: () => {
@@ -214,6 +247,49 @@ export const useUIStore = create<UIState>((set, get) => ({
     const next = !get().privacyMode
     writeStorage(PRIVACY_KEY, String(next))
     set({ privacyMode: next })
+  },
+
+  hydrateFromUser: (prefs) => {
+    if (!prefs || typeof prefs !== 'object') return
+    const current = get()
+    const nextTheme = prefs.theme ?? current.theme
+    const nextGlass = prefs.glassIntensity ?? current.glassIntensity
+    const nextBackdrop = prefs.ambientBackdrop ?? current.ambientBackdrop
+    const nextAccent = prefs.accentColor ?? current.accentColor
+    const nextDimLight =
+      prefs.backdropDimLight !== undefined
+        ? Math.min(85, Math.max(0, Math.round(prefs.backdropDimLight)))
+        : current.backdropDimLight
+    const nextDimDark =
+      prefs.backdropDimDark !== undefined
+        ? Math.min(85, Math.max(0, Math.round(prefs.backdropDimDark)))
+        : current.backdropDimDark
+    const nextCustomUrl =
+      prefs.customBackdropUrl !== undefined ? (prefs.customBackdropUrl || undefined) : current.customBackdropUrl
+    const nextDensity = prefs.density ?? current.density
+
+    const resolvedTheme = applyDomTheme(nextTheme)
+    applyDomAppearance(nextGlass, nextBackdrop, nextAccent, nextDensity)
+    writeStorage(THEME_KEY, nextTheme)
+    writeStorage(GLASS_KEY, nextGlass)
+    writeStorage(BACKDROP_KEY, nextBackdrop)
+    writeStorage(ACCENT_KEY, nextAccent)
+    writeStorage(BACKDROP_DIM_LIGHT_KEY, String(nextDimLight))
+    writeStorage(BACKDROP_DIM_DARK_KEY, String(nextDimDark))
+    writeStorage(DENSITY_KEY, nextDensity)
+    if (nextCustomUrl) writeStorage(CUSTOM_BACKDROP_KEY, nextCustomUrl)
+
+    set({
+      theme: nextTheme,
+      resolvedTheme,
+      glassIntensity: nextGlass,
+      ambientBackdrop: nextBackdrop,
+      accentColor: nextAccent,
+      backdropDimLight: nextDimLight,
+      backdropDimDark: nextDimDark,
+      customBackdropUrl: nextCustomUrl,
+      density: nextDensity,
+    })
   },
 
   updateAppearance: (patch) => {
@@ -253,6 +329,9 @@ export const useUIStore = create<UIState>((set, get) => ({
       customBackdropUrl: nextCustomUrl,
       density: nextDensity,
     })
+
+    const isCustomUpload = patch.customBackdropUrl !== undefined
+    queuePreferencesSync(patch, isCustomUpload)
   },
 
   setSidebarCollapsed: (collapsed) => {

@@ -5,6 +5,7 @@ import { ArrowRight, Lock, Mail, User, Wallet } from 'lucide-react'
 import { toast } from 'sonner'
 import { authApi } from '@/services/api'
 import { useAuthStore } from '@/stores/auth.store'
+import { useUIStore } from '@/stores/ui.store'
 import { getErrorMessage } from '@/lib/axios'
 import { TahoeBackdrop } from '@/components/layout/tahoe-backdrop'
 import { GlassButton, GlassCard, GlassInput } from '@/components/glass/glass-surfaces'
@@ -39,6 +40,7 @@ export function LoginPage() {
         user: data.user,
         households: data.households || [],
       })
+      useUIStore.getState().hydrateFromUser(data.user.ui_preferences)
       toast.success(mode === 'register' ? 'Akun berhasil dibuat! Selamat datang.' : `Selamat datang, ${data.user.full_name}!`)
       navigate('/', { replace: true })
     },

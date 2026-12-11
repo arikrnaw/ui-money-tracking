@@ -11,6 +11,7 @@ import {
   GlassPopoverTrigger,
 } from '@/components/glass/glass-overlays'
 import { cn } from '@/lib/utils'
+import { compressWallpaperFile } from '@/lib/image-compress'
 
 const GLASS_MODES: { value: GlassIntensity; label: string }[] = [
   { value: 'subtle', label: 'Clear Crystal' },
@@ -38,27 +39,25 @@ export function WallpaperSwitcher() {
     updateAppearance(isDark ? { backdropDimDark: value } : { backdropDimLight: value })
   }
 
-  const handleUploadChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUploadChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
+    event.target.value = ''
     if (!file) return
     if (!file.type.startsWith('image/')) {
       toast.error(t('wallpaper.invalidFile'))
       return
     }
 
-    const reader = new FileReader()
-    reader.onload = () => {
-      const result = typeof reader.result === 'string' ? reader.result : ''
-      if (result) {
-        updateAppearance({
-          ambientBackdrop: 'custom',
-          customBackdropUrl: result,
-        })
-        toast.success(t('wallpaper.customApplied'))
-      }
+    try {
+      const compressed = await compressWallpaperFile(file)
+      updateAppearance({
+        ambientBackdrop: 'custom',
+        customBackdropUrl: compressed,
+      })
+      toast.success(t('wallpaper.customApplied'))
+    } catch {
+      toast.error(t('wallpaper.invalidFile'))
     }
-    reader.readAsDataURL(file)
-    event.target.value = ''
   }
 
   return (

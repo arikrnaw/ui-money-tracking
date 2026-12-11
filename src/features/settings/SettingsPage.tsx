@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, Eye, EyeOff, Laptop, Lock, MessageSquare, Moon, Palette, Send, Sun, User } from 'lucide-react'
+import { Bot, Eye, EyeOff, Laptop, Lock, MessageSquare, Moon, Palette, Send, Sun, Upload, User } from 'lucide-react'
 import { toast } from 'sonner'
 import { aiApi, authApi } from '@/services/api'
+import { compressWallpaperFile } from '@/lib/image-compress'
 import { useAuthStore } from '@/stores/auth.store'
 import { useUIStore } from '@/stores/ui.store'
 import { getErrorMessage } from '@/lib/axios'
@@ -21,6 +22,7 @@ export function SettingsPage() {
     accentColor,
     glassIntensity,
     ambientBackdrop,
+    customBackdropUrl,
     backdropDimLight,
     backdropDimDark,
     density,
@@ -35,6 +37,23 @@ export function SettingsPage() {
   const [newPassword, setNewPassword] = useState('')
   const [aiTestText, setAiTestText] = useState('')
   const [aiTestReply, setAiTestReply] = useState<{ provider: string; reply: string } | null>(null)
+  const wallpaperInputRef = useRef<HTMLInputElement>(null)
+
+  const handleWallpaperUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file || !file.type.startsWith('image/')) {
+      toast.error('Format file harus berupa gambar.')
+      return
+    }
+    try {
+      const compressed = await compressWallpaperFile(file)
+      updateAppearance({ ambientBackdrop: 'custom', customBackdropUrl: compressed })
+      toast.success('Wallpaper kustom disimpan ke akun kamu & tersinkron ke semua perangkat!')
+    } catch {
+      toast.error('Gagal memproses gambar wallpaper.')
+    }
+  }
 
   const { data: aiStatus } = useQuery({
     queryKey: ['ai', 'status'],
@@ -311,8 +330,23 @@ export function SettingsPage() {
 
         {/* Wallpapers */}
         <div className="space-y-2">
-          <p className="text-xs font-medium text-[var(--muted-foreground)]">Preset Wallpaper HD</p>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs font-medium text-[var(--muted-foreground)]">
+              Preset Wallpaper HD & Foto Kustom (Tersimpan per Akun)
+            </p>
+            <input
+              ref={wallpaperInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleWallpaperUpload}
+            />
+            <GlassButton variant="glass" size="sm" onClick={() => wallpaperInputRef.current?.click()}>
+              <Upload className="h-3.5 w-3.5" />
+              Upload Foto Kustom
+            </GlassButton>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
             {WALLPAPER_PRESETS.map((wp) => (
               <button
                 key={wp.value}
@@ -332,6 +366,24 @@ export function SettingsPage() {
                 <p className="truncate text-xs font-semibold">{wp.label}</p>
               </button>
             ))}
+            {customBackdropUrl && (
+              <button
+                type="button"
+                onClick={() => updateAppearance({ ambientBackdrop: 'custom' })}
+                className={cn(
+                  'group relative overflow-hidden rounded-2xl border p-2 text-left transition-all cursor-pointer',
+                  ambientBackdrop === 'custom'
+                    ? 'border-[var(--primary)] ring-2 ring-[var(--primary)]/40'
+                    : 'border-[var(--border-subtle)]',
+                )}
+              >
+                <div
+                  className="mb-1.5 h-16 w-full rounded-xl bg-cover bg-center"
+                  style={{ backgroundImage: `url(${customBackdropUrl})` }}
+                />
+                <p className="truncate text-xs font-semibold">Foto Kustom</p>
+              </button>
+            )}
           </div>
         </div>
 

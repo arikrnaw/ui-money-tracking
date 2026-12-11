@@ -5,6 +5,7 @@ import { MotionConfig } from 'framer-motion'
 import { Toaster } from 'sonner'
 import { useAuthStore } from '@/stores/auth.store'
 import { useUIStore } from '@/stores/ui.store'
+import { authApi } from '@/services/api'
 import { GlassTooltipProvider } from '@/components/glass/glass-overlays'
 import { GlassErrorBoundary } from '@/components/shared/error-boundary'
 import { AppShell } from '@/components/layout/app-shell'
@@ -40,6 +41,24 @@ export function App() {
   const resolvedTheme = useUIStore((s) => s.resolvedTheme)
   const syncSystemTheme = useUIStore((s) => s.syncSystemTheme)
   const setCommandMenuOpen = useUIStore((s) => s.setCommandMenuOpen)
+  const hydrateFromUser = useUIStore((s) => s.hydrateFromUser)
+  const accessToken = useAuthStore((s) => s.accessToken)
+  const setUser = useAuthStore((s) => s.setUser)
+  const setHouseholds = useAuthStore((s) => s.setHouseholds)
+
+  useEffect(() => {
+    if (!accessToken) return
+    authApi
+      .me()
+      .then((res) => {
+        setUser(res.user)
+        if (res.households?.length) setHouseholds(res.households)
+        hydrateFromUser(res.user.ui_preferences)
+      })
+      .catch(() => {
+        // ignore startup sync error
+      })
+  }, [accessToken, setUser, setHouseholds, hydrateFromUser])
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-color-scheme: dark)')

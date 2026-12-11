@@ -13,6 +13,17 @@ export interface ApiEnvelope<T> {
   meta?: ApiMeta
 }
 
+export interface UserUIPreferences {
+  theme?: 'light' | 'dark' | 'system'
+  ambientBackdrop?: 'tahoe' | 'alpine' | 'silk' | 'prism' | 'minimal' | 'custom'
+  accentColor?: 'blue' | 'emerald' | 'indigo' | 'violet' | 'amber' | 'rose'
+  glassIntensity?: 'subtle' | 'balanced' | 'frosted'
+  backdropDimLight?: number
+  backdropDimDark?: number
+  density?: 'comfortable' | 'compact'
+  customBackdropUrl?: string | null
+}
+
 export interface User {
   id: string
   email: string
@@ -21,6 +32,7 @@ export interface User {
   default_currency: string
   locale: 'id' | 'en'
   whatsapp_phone?: string | null
+  ui_preferences?: UserUIPreferences | null
   is_active: boolean
   last_login_at?: string | null
   created_at?: string

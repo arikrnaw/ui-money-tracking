@@ -35,7 +35,9 @@ export const authApi = {
     const res = await apiClient.get<ApiEnvelope<{ user: User; households: Household[] }>>('/auth/me')
     return res.data.data
   },
-  updateProfile: async (payload: Partial<Pick<User, 'full_name' | 'default_currency' | 'locale' | 'whatsapp_phone'>>) => {
+  updateProfile: async (
+    payload: Partial<Pick<User, 'full_name' | 'default_currency' | 'locale' | 'whatsapp_phone' | 'ui_preferences'>>,
+  ) => {
     const res = await apiClient.patch<ApiEnvelope<User>>('/auth/me', payload)
     return res.data.data
   },
