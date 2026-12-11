@@ -9,13 +9,14 @@ import { useUIStore } from '@/stores/ui.store'
 import { getErrorMessage } from '@/lib/axios'
 import { ACCENT_PRESETS, WALLPAPER_PRESETS, type GlassIntensity, type ThemeMode } from '@/constants/wallpapers'
 import { PageHeader } from '@/components/shared/page-header'
+import { AiKeyConfigCard } from '@/components/shared/ai-key-config-card'
 import { GlassButton, GlassCard, GlassInput } from '@/components/glass/glass-surfaces'
 import { GlassBadge } from '@/components/glass/glass-data-display'
 import { cn } from '@/lib/utils'
 
 export function SettingsPage() {
   const queryClient = useQueryClient()
-  const { user, setUser } = useAuthStore()
+  const { user, setUser, activeHouseholdId } = useAuthStore()
   const {
     theme,
     setTheme,
@@ -56,7 +57,7 @@ export function SettingsPage() {
   }
 
   const { data: aiStatus } = useQuery({
-    queryKey: ['ai', 'status'],
+    queryKey: ['ai', 'status', activeHouseholdId],
     queryFn: () => aiApi.status(),
   })
 
@@ -188,6 +189,9 @@ export function SettingsPage() {
           </div>
         </GlassCard>
       </div>
+
+      {/* BYOK AI API Key Configuration (Per Akun & Per Keluarga) */}
+      <AiKeyConfigCard defaultScope="user" />
 
       {/* WhatsApp AI Assistant (WAHA + Gemini -> OpenAI Fallback) */}
       <GlassCard className="p-5 space-y-4">

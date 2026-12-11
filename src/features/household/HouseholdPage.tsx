@@ -9,6 +9,7 @@ import { formatShortDate } from '@/lib/format'
 import { useUIStore } from '@/stores/ui.store'
 import type { HouseholdRole } from '@/types/api'
 import { PageHeader } from '@/components/shared/page-header'
+import { AiKeyConfigCard } from '@/components/shared/ai-key-config-card'
 import { GlassSheet } from '@/components/shared/glass-sheet'
 import { GlassButton, GlassCard, GlassInput } from '@/components/glass/glass-surfaces'
 import { GlassAvatar, GlassBadge } from '@/components/glass/glass-data-display'
@@ -188,6 +189,9 @@ export function HouseholdPage() {
           )}
         </GlassCard>
       </div>
+
+      {/* Shared Household AI Key (BYOK) */}
+      <AiKeyConfigCard lockedScope="household" />
 
       <GlassSheet
         open={newOpen}

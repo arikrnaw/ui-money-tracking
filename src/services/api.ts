@@ -291,18 +291,77 @@ export const auditLogsApi = {
   },
 }
 
+export interface AiProviderMaskedStatus {
+  configured: boolean
+  masked_key: string | null
+  model: string
+}
+
+export interface AiScopeConfig {
+  configured: boolean
+  primary_provider: 'gemini' | 'openai'
+  gemini: AiProviderMaskedStatus
+  openai: AiProviderMaskedStatus
+  updated_at: string | null
+}
+
+export interface AiHouseholdScopeConfig extends AiScopeConfig {
+  id: string
+  name: string
+  can_edit: boolean
+}
+
+export interface AiStatusResponse {
+  active_source: 'household' | 'user' | 'server' | 'none'
+  server_fallback_enabled: boolean
+  server_has_key: boolean
+  primary_provider: 'gemini' | 'openai'
+  fallback_order: string[]
+  providers: {
+    gemini: { configured: boolean; model: string }
+    openai: { configured: boolean; model: string }
+  }
+  user_config: AiScopeConfig
+  household_config: AiHouseholdScopeConfig | null
+}
+
+export interface AiConfigPatchPayload {
+  scope: 'user' | 'household'
+  primary_provider?: 'gemini' | 'openai'
+  gemini_api_key?: string | null
+  gemini_model?: string | null
+  clear_gemini_key?: boolean
+  openai_api_key?: string | null
+  openai_model?: string | null
+  clear_openai_key?: boolean
+}
+
 export const aiApi = {
   status: async () => {
-    const res = await apiClient.get<
+    const res = await apiClient.get<ApiEnvelope<AiStatusResponse>>('/ai/status')
+    return res.data.data
+  },
+  updateConfig: async (payload: AiConfigPatchPayload) => {
+    const res = await apiClient.patch<ApiEnvelope<AiStatusResponse>>('/ai/config', payload)
+    return res.data.data
+  },
+  testConfig: async (payload: {
+    scope?: 'user' | 'household' | 'effective'
+    primary_provider?: 'gemini' | 'openai'
+    gemini_api_key?: string
+    gemini_model?: string
+    openai_api_key?: string
+    openai_model?: string
+  }) => {
+    const res = await apiClient.post<
       ApiEnvelope<{
-        primary_provider: string
-        fallback_order: string[]
-        providers: {
-          gemini: { configured: boolean; model: string }
-          openai: { configured: boolean; model: string }
-        }
+        ok: boolean
+        provider: string
+        model: string
+        latency_ms: number
+        fallback_used: boolean
       }>
-    >('/ai/status')
+    >('/ai/config/test', payload)
     return res.data.data
   },
   simulateWhatsapp: async (text: string) => {
