@@ -24,7 +24,7 @@ export const GlassDialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'glass-overlay fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 rounded-2xl p-6 text-[var(--foreground)] focus:outline-none max-h-[90vh] overflow-y-auto',
+        'glass-overlay fixed left-1/2 top-1/2 z-50 grid w-[calc(100%-1.5rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-3.5 sm:gap-4 rounded-2xl p-4 sm:p-6 text-[var(--foreground)] focus:outline-none max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-2rem)] overflow-y-auto overscroll-contain touch-pan-y [-webkit-overflow-scrolling:touch]',
         className,
       )}
       {...props}

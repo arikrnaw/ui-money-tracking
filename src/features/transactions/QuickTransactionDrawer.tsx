@@ -127,21 +127,22 @@ export function QuickTransactionDrawer({ open, onOpenChange, initialTx }: QuickT
       title={initialTx ? 'Ubah Transaksi' : 'Catat Transaksi'}
       description="Saldo dompet otomatis ter-update secara atomik."
       footer={
-        <div className="flex justify-end gap-2">
-          <GlassButton variant="glass" onClick={() => onOpenChange(false)}>
+        <div className="flex w-full justify-end gap-2 sm:w-auto">
+          <GlassButton variant="glass" onClick={() => onOpenChange(false)} className="flex-1 sm:flex-initial">
             Batal
           </GlassButton>
           <GlassButton
             variant="primary"
             disabled={saveMutation.isPending || !walletId || !amount || Number(amount) <= 0}
             onClick={() => saveMutation.mutate()}
+            className="flex-1 sm:flex-initial"
           >
             {saveMutation.isPending ? 'Menyimpan...' : initialTx ? 'Simpan Perubahan' : 'Catat Transaksi'}
           </GlassButton>
         </div>
       }
     >
-      <div className="space-y-4">
+      <div className="space-y-3 sm:space-y-4">
         {/* Type Switcher */}
         <div className="grid grid-cols-3 gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-1">
           {[
@@ -204,7 +205,7 @@ export function QuickTransactionDrawer({ open, onOpenChange, initialTx }: QuickT
             <select
               value={walletId}
               onChange={(e) => setWalletId(e.target.value)}
-              className="glass-input h-10 w-full rounded-xl px-3 text-sm text-[var(--foreground)]"
+              className="glass-input h-9.5 w-full rounded-xl px-3 text-sm text-[var(--foreground)]"
             >
               <option value="">Pilih dompet</option>
               {wallets.map((w) => (
@@ -221,7 +222,7 @@ export function QuickTransactionDrawer({ open, onOpenChange, initialTx }: QuickT
               <select
                 value={targetWalletId}
                 onChange={(e) => setTargetWalletId(e.target.value)}
-                className="glass-input h-10 w-full rounded-xl px-3 text-sm text-[var(--foreground)]"
+                className="glass-input h-9.5 w-full rounded-xl px-3 text-sm text-[var(--foreground)]"
               >
                 <option value="">Pilih tujuan</option>
                 {wallets
@@ -239,7 +240,7 @@ export function QuickTransactionDrawer({ open, onOpenChange, initialTx }: QuickT
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="glass-input h-10 w-full rounded-xl px-3 text-sm text-[var(--foreground)]"
+                className="glass-input h-9.5 w-full rounded-xl px-3 text-sm text-[var(--foreground)]"
               >
                 <option value="">Tanpa kategori</option>
                 {filteredCategories.map((c) => (
@@ -315,6 +316,7 @@ export function QuickTransactionDrawer({ open, onOpenChange, initialTx }: QuickT
             placeholder="Catatan tambahan..."
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
+            className="min-h-[64px]"
           />
         </div>
       </div>

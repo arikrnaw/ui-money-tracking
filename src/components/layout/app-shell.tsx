@@ -14,13 +14,13 @@ export function AppShell() {
   const setQuickTxOpen = useUIStore((s) => s.setQuickTxOpen)
 
   return (
-    <div className="liquid-canvas relative min-h-screen w-full text-[var(--foreground)]">
+    <div className="liquid-canvas relative min-h-[100dvh] w-full text-[var(--foreground)]">
       <TahoeBackdrop />
-      <div className="relative z-10 flex min-h-screen w-full">
+      <div className="relative z-10 flex min-h-[100dvh] w-full">
         <GlassSidebar />
         <div className="flex min-w-0 flex-1 flex-col">
           <GlassHeader />
-          <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pb-10 pt-5 sm:px-6 lg:px-7">
+          <main className="mx-auto w-full max-w-[1440px] flex-1 px-3.5 pb-[calc(env(safe-area-inset-bottom,0px)+2.5rem)] pt-4 sm:px-6 sm:pt-5 lg:px-7">
             <motion.div
               key={location.pathname}
               initial={prefersReduced ? false : { opacity: 0, y: 6 }}
