@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Download, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Calendar, Download, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { categoriesApi, transactionsApi, walletsApi } from '@/services/api'
 import { getErrorMessage } from '@/lib/axios'
@@ -92,6 +92,19 @@ export function TransactionsPage() {
     total_expense?: number
     net_cashflow?: number
   }
+  const hasActiveFilters = Boolean(
+    search.trim() || typeFilter || walletFilter || categoryFilter || dateFrom || dateTo,
+  )
+
+  const resetFilters = () => {
+    setSearch('')
+    setTypeFilter('')
+    setWalletFilter('')
+    setCategoryFilter('')
+    setDateFrom('')
+    setDateTo('')
+    setPage(1)
+  }
 
   return (
     <div className="space-y-5">
@@ -142,8 +155,8 @@ export function TransactionsPage() {
       </div>
 
       {/* Filters */}
-      <GlassCard className="p-4">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-6">
+      <GlassCard padding="sm" className="space-y-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
           <GlassSearch
             placeholder="Cari judul, merchant, catatan..."
             value={search}
@@ -151,16 +164,20 @@ export function TransactionsPage() {
               setSearch(e.target.value)
               setPage(1)
             }}
-            onClear={() => setSearch('')}
-            className="lg:col-span-2"
+            onClear={() => {
+              setSearch('')
+              setPage(1)
+            }}
+            className="sm:col-span-2 lg:col-span-4"
           />
           <select
+            aria-label="Filter tipe transaksi"
             value={typeFilter}
             onChange={(e) => {
               setTypeFilter(e.target.value)
               setPage(1)
             }}
-            className="glass-input h-10 rounded-xl px-3 text-xs text-[var(--foreground)]"
+            className="glass-input h-9.5 w-full min-w-0 rounded-xl px-3 text-xs text-[var(--foreground)] lg:col-span-2"
           >
             <option value="">Semua Tipe</option>
             <option value="income">Pemasukan</option>
@@ -168,12 +185,13 @@ export function TransactionsPage() {
             <option value="transfer">Transfer</option>
           </select>
           <select
+            aria-label="Filter dompet"
             value={walletFilter}
             onChange={(e) => {
               setWalletFilter(e.target.value)
               setPage(1)
             }}
-            className="glass-input h-10 rounded-xl px-3 text-xs text-[var(--foreground)]"
+            className="glass-input h-9.5 w-full min-w-0 rounded-xl px-3 text-xs text-[var(--foreground)] lg:col-span-3"
           >
             <option value="">Semua Dompet</option>
             {(walletsRes?.data || []).map((w) => (
@@ -183,12 +201,13 @@ export function TransactionsPage() {
             ))}
           </select>
           <select
+            aria-label="Filter kategori"
             value={categoryFilter}
             onChange={(e) => {
               setCategoryFilter(e.target.value)
               setPage(1)
             }}
-            className="glass-input h-10 rounded-xl px-3 text-xs text-[var(--foreground)]"
+            className="glass-input h-9.5 w-full min-w-0 rounded-xl px-3 text-xs text-[var(--foreground)] lg:col-span-3"
           >
             <option value="">Semua Kategori</option>
             {categories.map((c) => (
@@ -197,10 +216,50 @@ export function TransactionsPage() {
               </option>
             ))}
           </select>
-          <div className="flex gap-2">
-            <GlassInput type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="text-xs" />
-            <GlassInput type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="text-xs" />
+        </div>
+
+        <div className="flex flex-col gap-2.5 border-t border-[var(--border-subtle)] pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted-foreground)] shrink-0">
+              <Calendar className="h-3.5 w-3.5" />
+              Rentang Tanggal
+            </span>
+            <div className="grid grid-cols-1 gap-2 sm:flex sm:items-center">
+              <GlassInput
+                type="date"
+                aria-label="Dari tanggal"
+                value={dateFrom}
+                onChange={(e) => {
+                  setDateFrom(e.target.value)
+                  setPage(1)
+                }}
+                className="w-full sm:w-40 text-xs"
+              />
+              <span className="hidden text-xs text-[var(--muted-foreground)] sm:inline">—</span>
+              <GlassInput
+                type="date"
+                aria-label="Sampai tanggal"
+                value={dateTo}
+                onChange={(e) => {
+                  setDateTo(e.target.value)
+                  setPage(1)
+                }}
+                className="w-full sm:w-40 text-xs"
+              />
+            </div>
           </div>
+
+          {hasActiveFilters && (
+            <GlassButton
+              variant="ghost"
+              size="sm"
+              onClick={resetFilters}
+              className="self-start sm:self-auto text-xs"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Reset Filter
+            </GlassButton>
+          )}
         </div>
       </GlassCard>
 

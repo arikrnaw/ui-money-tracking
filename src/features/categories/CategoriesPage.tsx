@@ -90,7 +90,7 @@ export function CategoriesPage() {
           <select
             value={catType}
             onChange={(e) => setCatType(e.target.value as CategoryType)}
-            className="glass-input h-10 rounded-xl px-3 text-xs text-[var(--foreground)]"
+            className="glass-input h-9.5 rounded-xl px-3 text-xs text-[var(--foreground)]"
           >
             <option value="expense">Pengeluaran</option>
             <option value="income">Pemasukan</option>

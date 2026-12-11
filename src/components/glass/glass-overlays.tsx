@@ -87,17 +87,23 @@ export function GlassDialogFooter({
 }
 
 /* ---------------- GlassDropdown ---------------- */
-export const GlassDropdown = DropdownMenuPrimitive.Root
+export function GlassDropdown({
+  modal = false,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Root>) {
+  return <DropdownMenuPrimitive.Root modal={modal} {...props} />
+}
 export const GlassDropdownTrigger = DropdownMenuPrimitive.Trigger
 
 export const GlassDropdownContent = React.forwardRef<
   React.ComponentRef<typeof DropdownMenuPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
->(({ className, sideOffset = 8, ...props }, ref) => (
+>(({ className, sideOffset = 8, collisionPadding = 12, ...props }, ref) => (
   <DropdownMenuPrimitive.Portal>
     <DropdownMenuPrimitive.Content
       ref={ref}
       sideOffset={sideOffset}
+      collisionPadding={collisionPadding}
       className={cn(
         'glass-overlay z-50 min-w-[11rem] overflow-hidden rounded-xl p-1.5 text-[var(--foreground)]',
         className,
@@ -151,18 +157,24 @@ export const GlassDropdownSeparator = React.forwardRef<
 GlassDropdownSeparator.displayName = 'GlassDropdownSeparator'
 
 /* ---------------- GlassPopover ---------------- */
-export const GlassPopover = PopoverPrimitive.Root
+export function GlassPopover({
+  modal = false,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Root>) {
+  return <PopoverPrimitive.Root modal={modal} {...props} />
+}
 export const GlassPopoverTrigger = PopoverPrimitive.Trigger
 
 export const GlassPopoverContent = React.forwardRef<
   React.ComponentRef<typeof PopoverPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
->(({ className, align = 'end', sideOffset = 8, ...props }, ref) => (
+>(({ className, align = 'end', sideOffset = 8, collisionPadding = 12, ...props }, ref) => (
   <PopoverPrimitive.Portal>
     <PopoverPrimitive.Content
       ref={ref}
       align={align}
       sideOffset={sideOffset}
+      collisionPadding={collisionPadding}
       className={cn(
         'glass-overlay z-50 w-80 rounded-2xl p-4 text-[var(--foreground)] outline-none',
         className,

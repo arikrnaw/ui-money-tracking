@@ -194,6 +194,61 @@
   box-shadow: 0 0 0 3px var(--ring);
 }
 
+/* Native Select & Date Input Liquid Glass Polish (Cross-Browser / macOS / iOS) */
+select.glass-input {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-color: var(--glass-input-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23334766' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 0.95rem 0.95rem;
+  padding-right: 2.25rem !important;
+  cursor: pointer;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.dark select.glass-input {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23c4d7f2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+select.glass-input option {
+  background-color: #ffffff;
+  color: #091426;
+}
+
+.dark select.glass-input option {
+  background-color: #0d1c3d;
+  color: #f8fbff;
+}
+
+input[type='date'].glass-input,
+input[type='time'].glass-input,
+input[type='datetime-local'].glass-input {
+  min-width: 0;
+}
+
+input[type='date'].glass-input::-webkit-calendar-picker-indicator,
+input[type='time'].glass-input::-webkit-calendar-picker-indicator,
+input[type='datetime-local'].glass-input::-webkit-calendar-picker-indicator {
+  opacity: 0.72;
+  cursor: pointer;
+  margin-left: 0.25rem;
+  padding: 0.15rem;
+  border-radius: 6px;
+  transition: opacity 150ms ease, background-color 150ms ease;
+}
+
+input[type='date'].glass-input::-webkit-calendar-picker-indicator:hover,
+input[type='time'].glass-input::-webkit-calendar-picker-indicator:hover,
+input[type='datetime-local'].glass-input::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+  background-color: var(--surface-hover);
+}
+
 /* Tactile Crystal Glass Capsule Button */
 .glass-button-surface {
   background: var(--glass-card-bg);

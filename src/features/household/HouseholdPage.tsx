@@ -117,7 +117,7 @@ export function HouseholdPage() {
               <select
                 value={inviteRole}
                 onChange={(e) => setInviteRole(e.target.value as HouseholdRole)}
-                className="glass-input h-10 rounded-xl px-3 text-xs text-[var(--foreground)]"
+                className="glass-input h-9.5 rounded-xl px-3 text-xs text-[var(--foreground)]"
               >
                 <option value="editor">Editor</option>
                 <option value="viewer">Viewer</option>
