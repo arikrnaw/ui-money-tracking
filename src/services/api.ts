@@ -35,7 +35,7 @@ export const authApi = {
     const res = await apiClient.get<ApiEnvelope<{ user: User; households: Household[] }>>('/auth/me')
     return res.data.data
   },
-  updateProfile: async (payload: Partial<Pick<User, 'full_name' | 'default_currency' | 'locale'>>) => {
+  updateProfile: async (payload: Partial<Pick<User, 'full_name' | 'default_currency' | 'locale' | 'whatsapp_phone'>>) => {
     const res = await apiClient.patch<ApiEnvelope<User>>('/auth/me', payload)
     return res.data.data
   },
@@ -58,7 +58,10 @@ export const householdsApi = {
     const res = await apiClient.post<ApiEnvelope<Household>>('/households', payload)
     return res.data.data
   },
-  update: async (id: string, payload: { name?: string; base_currency?: string; monthly_cutoff_day?: number }) => {
+  update: async (
+    id: string,
+    payload: { name?: string; base_currency?: string; monthly_cutoff_day?: number; whatsapp_group_id?: string | null },
+  ) => {
     const res = await apiClient.patch<ApiEnvelope<Household>>(`/households/${id}`, payload)
     return res.data.data
   },
@@ -283,5 +286,31 @@ export const auditLogsApi = {
   list: async (body: { page?: number; limit?: number } = {}) => {
     const res = await apiClient.post<ApiEnvelope<AuditLog[]>>('/audit-logs/list', body)
     return res.data
+  },
+}
+
+export const aiApi = {
+  status: async () => {
+    const res = await apiClient.get<
+      ApiEnvelope<{
+        primary_provider: string
+        fallback_order: string[]
+        providers: {
+          gemini: { configured: boolean; model: string }
+          openai: { configured: boolean; model: string }
+        }
+      }>
+    >('/ai/status')
+    return res.data.data
+  },
+  simulateWhatsapp: async (text: string) => {
+    const res = await apiClient.post<
+      ApiEnvelope<{
+        provider: string
+        created_transaction_ids: string[]
+        reply: string
+      }>
+    >('/webhooks/waha/simulate', { text })
+    return res.data.data
   },
 }

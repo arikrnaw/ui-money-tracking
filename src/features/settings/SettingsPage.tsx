@@ -1,17 +1,19 @@
 import { useState } from 'react'
-import { useMutation } from '@tanstack/react-query'
-import { Eye, EyeOff, Laptop, Lock, Moon, Palette, Sun, User } from 'lucide-react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Bot, Eye, EyeOff, Laptop, Lock, MessageSquare, Moon, Palette, Send, Sun, User } from 'lucide-react'
 import { toast } from 'sonner'
-import { authApi } from '@/services/api'
+import { aiApi, authApi } from '@/services/api'
 import { useAuthStore } from '@/stores/auth.store'
 import { useUIStore } from '@/stores/ui.store'
 import { getErrorMessage } from '@/lib/axios'
 import { ACCENT_PRESETS, WALLPAPER_PRESETS, type GlassIntensity, type ThemeMode } from '@/constants/wallpapers'
 import { PageHeader } from '@/components/shared/page-header'
 import { GlassButton, GlassCard, GlassInput } from '@/components/glass/glass-surfaces'
+import { GlassBadge } from '@/components/glass/glass-data-display'
 import { cn } from '@/lib/utils'
 
 export function SettingsPage() {
+  const queryClient = useQueryClient()
   const { user, setUser } = useAuthStore()
   const {
     theme,
@@ -28,14 +30,43 @@ export function SettingsPage() {
   } = useUIStore()
 
   const [fullName, setFullName] = useState(user?.full_name || '')
+  const [whatsappPhone, setWhatsappPhone] = useState(user?.whatsapp_phone || '')
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
+  const [aiTestText, setAiTestText] = useState('')
+  const [aiTestReply, setAiTestReply] = useState<{ provider: string; reply: string } | null>(null)
+
+  const { data: aiStatus } = useQuery({
+    queryKey: ['ai', 'status'],
+    queryFn: () => aiApi.status(),
+  })
 
   const profileMutation = useMutation({
-    mutationFn: () => authApi.updateProfile({ full_name: fullName.trim() }),
+    mutationFn: () =>
+      authApi.updateProfile({
+        full_name: fullName.trim(),
+        whatsapp_phone: whatsappPhone.trim() || null,
+      }),
     onSuccess: (updated) => {
       setUser(updated)
-      toast.success('Profil berhasil diperbarui.')
+      setWhatsappPhone(updated.whatsapp_phone || '')
+      toast.success('Profil & nomor WhatsApp berhasil disimpan.')
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  })
+
+  const simMutation = useMutation({
+    mutationFn: () => aiApi.simulateWhatsapp(aiTestText.trim()),
+    onSuccess: (res) => {
+      setAiTestReply({ provider: res.provider, reply: res.reply })
+      setAiTestText('')
+      if (res.created_transaction_ids?.length) {
+        queryClient.invalidateQueries({ queryKey: ['transactions'] })
+        queryClient.invalidateQueries({ queryKey: ['wallets'] })
+        queryClient.invalidateQueries({ queryKey: ['analytics'] })
+        queryClient.invalidateQueries({ queryKey: ['budgets'] })
+        toast.success(`${res.created_transaction_ids.length} transaksi tercatat via AI!`)
+      }
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   })
@@ -72,6 +103,17 @@ export function SettingsPage() {
             <div className="space-y-1">
               <label className="text-xs text-[var(--muted-foreground)]">Nama Lengkap</label>
               <GlassInput value={fullName} onChange={(e) => setFullName(e.target.value)} />
+            </div>
+            <div className="space-y-1">
+              <label className="text-xs text-[var(--muted-foreground)]">Nomor WhatsApp (untuk Bot WAHA + AI)</label>
+              <GlassInput
+                placeholder="cth. 6281234567890 atau 081234567890"
+                value={whatsappPhone}
+                onChange={(e) => setWhatsappPhone(e.target.value)}
+              />
+              <p className="text-[11px] text-[var(--muted-foreground)]">
+                Hanya nomor WhatsApp yang terdaftar di sini yang bisa mencatat transaksi via WA.
+              </p>
             </div>
             <GlassButton
               variant="primary"
@@ -127,6 +169,61 @@ export function SettingsPage() {
           </div>
         </GlassCard>
       </div>
+
+      {/* WhatsApp AI Assistant (WAHA + Gemini -> OpenAI Fallback) */}
+      <GlassCard className="p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Bot className="h-4 w-4 text-[var(--primary)]" />
+            <h2 className="font-display text-base font-semibold">WhatsApp AI Assistant (WAHA + Gemini / OpenAI)</h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <GlassBadge variant={aiStatus?.providers.gemini.configured ? 'success' : 'default'}>
+              Gemini ({aiStatus?.providers.gemini.model || 'gemini-2.5-flash'})
+            </GlassBadge>
+            <GlassBadge variant={aiStatus?.providers.openai.configured ? 'info' : 'default'}>
+              Fallback OpenAI ({aiStatus?.providers.openai.model || 'gpt-4o-mini'})
+            </GlassBadge>
+          </div>
+        </div>
+
+        <p className="text-xs text-[var(--muted-foreground)]">
+          Coba langsung format chat AI seperti di WhatsApp (cth. <code className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5">makan mie ayam 25rb cash</code>,{' '}
+          <code className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5">saldo</code>,{' '}
+          <code className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5">ringkasan</code>, atau{' '}
+          <code className="rounded bg-[var(--surface-subtle)] px-1.5 py-0.5">batal</code>):
+        </p>
+
+        <div className="flex flex-wrap gap-2">
+          <div className="relative flex-1 min-w-[220px]">
+            <MessageSquare className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-foreground)]" />
+            <GlassInput
+              placeholder="Ketik pesan seperti di WA..."
+              value={aiTestText}
+              onChange={(e) => setAiTestText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && aiTestText.trim() && !simMutation.isPending) simMutation.mutate()
+              }}
+              className="pl-9"
+            />
+          </div>
+          <GlassButton
+            variant="primary"
+            size="sm"
+            disabled={!aiTestText.trim() || simMutation.isPending}
+            onClick={() => simMutation.mutate()}
+          >
+            <Send className="h-4 w-4" />
+            {simMutation.isPending ? 'Memproses...' : 'Kirim ke AI'}
+          </GlassButton>
+        </div>
+
+        {aiTestReply && (
+          <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3.5 text-xs whitespace-pre-wrap">
+            {aiTestReply.reply}
+          </div>
+        )}
+      </GlassCard>
 
       {/* Vitra Liquid Glass Appearance Studio */}
       <GlassCard className="p-5 space-y-6">

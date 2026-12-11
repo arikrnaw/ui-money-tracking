@@ -20,6 +20,7 @@ export interface User {
   avatar_url?: string | null
   default_currency: string
   locale: 'id' | 'en'
+  whatsapp_phone?: string | null
   is_active: boolean
   last_login_at?: string | null
   created_at?: string
@@ -32,6 +33,7 @@ export interface Household {
   name: string
   base_currency: string
   monthly_cutoff_day: number
+  whatsapp_group_id?: string | null
   owner_id: string
   role: HouseholdRole
   joined_at?: string
