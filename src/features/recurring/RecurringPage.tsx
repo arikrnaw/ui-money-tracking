@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarClock, Pause, Play, Plus, Trash2, Zap } from 'lucide-react'
+import { CalendarClock, Pause, Pencil, Play, Plus, Trash2, Zap } from 'lucide-react'
 import { toast } from 'sonner'
 import { categoriesApi, recurringApi, walletsApi } from '@/services/api'
 import { getErrorMessage } from '@/lib/axios'
@@ -18,7 +18,8 @@ export function RecurringPage() {
   const queryClient = useQueryClient()
   const locale = useUIStore((s) => s.locale)
 
-  const [createOpen, setCreateOpen] = useState(false)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const [editing, setEditing] = useState<RecurringRule | null>(null)
   const [deleting, setDeleting] = useState<RecurringRule | null>(null)
 
   const [type, setType] = useState<TransactionType>('expense')
@@ -27,8 +28,8 @@ export function RecurringPage() {
   const [walletId, setWalletId] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [frequency, setFrequency] = useState<'daily' | 'weekly' | 'monthly' | 'yearly'>('monthly')
-  const [startDate, setStartDate] = useState(toInputDate())
-  const [autoPost, setAutoPost] = useState(false)
+  const [scheduleDate, setScheduleDate] = useState(toInputDate())
+  const [autoPost, setAutoPost] = useState(true)
 
   const { data: res, isLoading } = useQuery({
     queryKey: ['recurring'],
@@ -43,23 +44,63 @@ export function RecurringPage() {
     queryFn: () => categoriesApi.list(),
   })
 
-  const createMutation = useMutation({
-    mutationFn: () =>
-      recurringApi.create({
+  const openCreate = () => {
+    setEditing(null)
+    setType('expense')
+    setTitle('')
+    setAmount('')
+    setWalletId(wallets[0]?.id || '')
+    setCategoryId('')
+    setFrequency('monthly')
+    setScheduleDate(toInputDate())
+    setAutoPost(true)
+    setSheetOpen(true)
+  }
+
+  const openEdit = (rule: RecurringRule) => {
+    setEditing(rule)
+    setType(rule.type)
+    setTitle(rule.title)
+    setAmount(String(rule.amount))
+    setWalletId(rule.wallet_id)
+    setCategoryId(rule.category_id || '')
+    setFrequency(rule.frequency)
+    setScheduleDate(toInputDate(rule.next_run_date))
+    setAutoPost(Boolean(rule.auto_post))
+    setSheetOpen(true)
+  }
+
+  const saveMutation = useMutation({
+    mutationFn: () => {
+      if (editing) {
+        return recurringApi.update(editing.id, {
+          type,
+          title: title.trim(),
+          amount: Number(amount),
+          wallet_id: walletId,
+          category_id: categoryId || null,
+          frequency,
+          next_run_date: scheduleDate,
+          auto_post: autoPost,
+        })
+      }
+      return recurringApi.create({
         type,
         title: title.trim(),
         amount: Number(amount),
         wallet_id: walletId,
         category_id: categoryId || null,
         frequency,
-        start_date: startDate,
+        start_date: scheduleDate,
         auto_post: autoPost,
-      }),
+      })
+    },
     onSuccess: () => {
-      toast.success('Jadwal rutin berhasil dibuat.')
+      toast.success(editing ? 'Jadwal rutin berhasil diperbarui.' : 'Jadwal rutin berhasil dibuat.')
       queryClient.invalidateQueries({ queryKey: ['recurring'] })
       queryClient.invalidateQueries({ queryKey: ['analytics'] })
-      setCreateOpen(false)
+      setSheetOpen(false)
+      setEditing(null)
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   })
@@ -102,21 +143,9 @@ export function RecurringPage() {
     <div className="space-y-5">
       <PageHeader
         title="Tagihan & Transaksi Rutin"
-        description="Kelola jadwal gajian, listrik, internet, cicilan, dan langganan bulanan agar tidak ada yang terlewat."
+        description="Kelola jadwal gajian, listrik, internet, cicilan, dan langganan bulanan agar otomatis tercatat tepat waktu (WIB)."
         actions={
-          <GlassButton
-            variant="primary"
-            size="sm"
-            onClick={() => {
-              setTitle('')
-              setAmount('')
-              setWalletId(wallets[0]?.id || '')
-              setCategoryId('')
-              setStartDate(toInputDate())
-              setAutoPost(false)
-              setCreateOpen(true)
-            }}
-          >
+          <GlassButton variant="primary" size="sm" onClick={openCreate}>
             <Plus className="h-4 w-4" />
             Tambah Jadwal
           </GlassButton>
@@ -176,12 +205,20 @@ export function RecurringPage() {
                 <GlassButton
                   variant="glass"
                   size="icon-sm"
+                  onClick={() => openEdit(r)}
+                  title="Edit Jadwal"
+                >
+                  <Pencil className="h-3.5 w-3.5" />
+                </GlassButton>
+                <GlassButton
+                  variant="glass"
+                  size="icon-sm"
                   onClick={() => toggleMutation.mutate({ id: r.id, is_active: !r.is_active })}
                   title={r.is_active ? 'Jeda' : 'Aktifkan'}
                 >
                   {r.is_active ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 </GlassButton>
-                <GlassButton variant="ghost" size="icon-sm" onClick={() => setDeleting(r)}>
+                <GlassButton variant="ghost" size="icon-sm" onClick={() => setDeleting(r)} title="Hapus">
                   <Trash2 className="h-3.5 w-3.5 text-[var(--danger)]" />
                 </GlassButton>
               </div>
@@ -191,18 +228,21 @@ export function RecurringPage() {
       )}
 
       <GlassSheet
-        open={createOpen}
-        onOpenChange={setCreateOpen}
-        title="Tambah Jadwal Rutin"
+        open={sheetOpen}
+        onOpenChange={(open) => {
+          setSheetOpen(open)
+          if (!open) setEditing(null)
+        }}
+        title={editing ? 'Edit Jadwal Rutin' : 'Tambah Jadwal Rutin'}
         footer={
           <div className="flex justify-end gap-2">
-            <GlassButton variant="glass" onClick={() => setCreateOpen(false)}>Batal</GlassButton>
+            <GlassButton variant="glass" onClick={() => setSheetOpen(false)}>Batal</GlassButton>
             <GlassButton
               variant="primary"
-              disabled={!title.trim() || !amount || !walletId || createMutation.isPending}
-              onClick={() => createMutation.mutate()}
+              disabled={!title.trim() || !amount || !walletId || saveMutation.isPending}
+              onClick={() => saveMutation.mutate()}
             >
-              Simpan
+              {editing ? 'Simpan Perubahan' : 'Simpan'}
             </GlassButton>
           </div>
         }
@@ -213,8 +253,11 @@ export function RecurringPage() {
               <label className="text-xs font-medium text-[var(--muted-foreground)]">Tipe</label>
               <select
                 value={type}
-                onChange={(e) => setType(e.target.value as TransactionType)}
-                className="glass-input h-10 w-full rounded-xl px-3 text-sm text-[var(--foreground)]"
+                onChange={(e) => {
+                  setType(e.target.value as TransactionType)
+                  setCategoryId('')
+                }}
+                className="glass-input h-9.5 w-full rounded-xl px-3 text-sm text-[var(--foreground)]"
               >
                 <option value="expense">Pengeluaran</option>
                 <option value="income">Pemasukan</option>
@@ -225,7 +268,7 @@ export function RecurringPage() {
               <select
                 value={frequency}
                 onChange={(e) => setFrequency(e.target.value as typeof frequency)}
-                className="glass-input h-10 w-full rounded-xl px-3 text-sm text-[var(--foreground)]"
+                className="glass-input h-9.5 w-full rounded-xl px-3 text-sm text-[var(--foreground)]"
               >
                 <option value="daily">Harian</option>
                 <option value="weekly">Mingguan</option>
@@ -244,8 +287,10 @@ export function RecurringPage() {
               <GlassInput type="number" min="1" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-medium text-[var(--muted-foreground)]">Tanggal Mulai *</label>
-              <GlassInput type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+              <label className="text-xs font-medium text-[var(--muted-foreground)]">
+                {editing ? 'Jadwal Berikutnya *' : 'Tanggal Mulai *'}
+              </label>
+              <GlassInput type="date" value={scheduleDate} onChange={(e) => setScheduleDate(e.target.value)} />
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
@@ -254,7 +299,7 @@ export function RecurringPage() {
               <select
                 value={walletId}
                 onChange={(e) => setWalletId(e.target.value)}
-                className="glass-input h-10 w-full rounded-xl px-3 text-sm text-[var(--foreground)]"
+                className="glass-input h-9.5 w-full rounded-xl px-3 text-sm text-[var(--foreground)]"
               >
                 <option value="">Pilih dompet</option>
                 {wallets.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
@@ -265,7 +310,7 @@ export function RecurringPage() {
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="glass-input h-10 w-full rounded-xl px-3 text-sm text-[var(--foreground)]"
+                className="glass-input h-9.5 w-full rounded-xl px-3 text-sm text-[var(--foreground)]"
               >
                 <option value="">Opsional</option>
                 {categories.filter((c) => c.type === type).map((c) => (
@@ -276,7 +321,7 @@ export function RecurringPage() {
           </div>
           <label className="flex items-center gap-2 text-xs cursor-pointer">
             <input type="checkbox" checked={autoPost} onChange={(e) => setAutoPost(e.target.checked)} />
-            Catat otomatis saat jatuh tempo (Auto-Post)
+            Catat otomatis saat jatuh tempo WIB (Auto-Post)
           </label>
         </div>
       </GlassSheet>

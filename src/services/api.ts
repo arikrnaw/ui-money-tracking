@@ -293,6 +293,54 @@ export const recurringApi = {
   },
 }
 
+export interface AnalyticsReportData {
+  household_name: string
+  currency: string
+  generated_at: string
+  period: {
+    mode: 'month' | 'year' | 'rolling'
+    year: number
+    month: number | null
+    months: number | null
+  }
+  summary: {
+    total_income: number
+    total_expense: number
+    total_transfer: number
+    net_cashflow: number
+    savings_rate_pct: number
+    transaction_count: number
+    net_worth: number
+  }
+  expense_breakdown: Array<{
+    category_name: string
+    category_color: string
+    total: number
+    tx_count: number
+    share_pct: number
+  }>
+  income_breakdown: Array<{
+    category_name: string
+    category_color: string
+    total: number
+    tx_count: number
+    share_pct: number
+  }>
+  transactions: Array<{
+    id: string
+    date: string
+    type: 'income' | 'expense' | 'transfer'
+    title: string
+    wallet_name: string
+    target_wallet_name: string | null
+    category_name: string
+    amount: number
+    admin_fee: number
+    merchant: string
+    notes: string
+  }>
+}
+
 export const analyticsApi = {
   availableYears: async () => {
     const res = await apiClient.get<ApiEnvelope<number[]>>('/analytics/available-years')
@@ -322,6 +370,15 @@ export const analyticsApi = {
     const res = await apiClient.get<ApiEnvelope<CategoryBreakdownResponse>>('/analytics/category-breakdown', {
       params,
     })
+    return res.data.data
+  },
+  reportData: async (params?: {
+    period?: 'month' | 'year' | 'rolling'
+    year?: number
+    month?: number
+    months?: number
+  }) => {
+    const res = await apiClient.get<ApiEnvelope<AnalyticsReportData>>('/analytics/report-data', { params })
     return res.data.data
   },
 }
@@ -414,6 +471,82 @@ export const aiApi = {
         reply: string
       }>
     >('/webhooks/waha/simulate', { text })
+    return res.data.data
+  },
+}
+
+export interface NotificationPreferences {
+  budget_alerts: boolean
+  recurring_reminders: boolean
+  debt_reminders: boolean
+  auto_post_confirm: boolean
+  weekly_summary: boolean
+  monthly_summary: boolean
+}
+
+export interface NotificationSettingsResponse {
+  preferences: NotificationPreferences
+  whatsapp_ready: boolean
+  target_count: number
+  target_mode: 'group' | 'personal'
+  recent_logs: Array<{
+    id: string
+    notif_type: string
+    chat_id: string
+    message_preview: string | null
+    sent_at: string
+  }>
+}
+
+export interface NotificationItem {
+  id: string
+  notif_type: string
+  title: string | null
+  severity: 'info' | 'success' | 'warning' | 'danger'
+  action_url: string | null
+  message_preview: string | null
+  is_read: boolean
+  read_at: string | null
+  sent_at: string
+  sent_via_whatsapp: boolean
+}
+
+export interface NotificationInboxResponse {
+  unread_count: number
+  items: NotificationItem[]
+}
+
+export const notificationsApi = {
+  list: async (limit = 25) => {
+    const res = await apiClient.get<ApiEnvelope<NotificationInboxResponse>>('/notifications', {
+      params: { limit },
+    })
+    return res.data.data
+  },
+  markRead: async (id: string) => {
+    const res = await apiClient.post<ApiEnvelope<{ id: string; is_read: boolean }>>(`/notifications/${id}/read`)
+    return res.data.data
+  },
+  markAllRead: async () => {
+    const res = await apiClient.post<ApiEnvelope<{ marked_count: number }>>('/notifications/read-all')
+    return res.data.data
+  },
+  remove: async (id: string) => {
+    const res = await apiClient.delete<ApiEnvelope<{ deleted: boolean }>>(`/notifications/${id}`)
+    return res.data.data
+  },
+  getSettings: async () => {
+    const res = await apiClient.get<ApiEnvelope<NotificationSettingsResponse>>('/notifications/settings')
+    return res.data.data
+  },
+  updateSettings: async (patch: Partial<NotificationPreferences>) => {
+    const res = await apiClient.patch<ApiEnvelope<NotificationSettingsResponse>>('/notifications/settings', patch)
+    return res.data.data
+  },
+  sendTest: async (kind: 'ping' | 'recap' = 'recap') => {
+    const res = await apiClient.post<
+      ApiEnvelope<{ sent: boolean; saved_in_app: boolean; sent_whatsapp: boolean; delivered_count: number }>
+    >('/notifications/test', { kind })
     return res.data.data
   },
 }

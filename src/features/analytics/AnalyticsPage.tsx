@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Calendar, ChevronLeft, ChevronRight, FileSpreadsheet, FileText } from 'lucide-react'
+import { toast } from 'sonner'
 import {
   Bar,
   BarChart,
@@ -17,6 +18,8 @@ import {
 import { analyticsApi } from '@/services/api'
 import { useUIStore } from '@/stores/ui.store'
 import { formatCurrency, formatMonthLabel } from '@/lib/format'
+import { getErrorMessage } from '@/lib/axios'
+import { exportReportToExcel, exportReportToPdf } from '@/lib/report-export'
 import { PageHeader } from '@/components/shared/page-header'
 import { MoneyAmount } from '@/components/shared/money-amount'
 import { GlassButton, GlassCard } from '@/components/glass/glass-surfaces'
@@ -49,6 +52,7 @@ export function AnalyticsPage() {
   const [year, setYear] = useState(now.getFullYear())
   const [month, setMonth] = useState(now.getMonth() + 1)
   const [breakdownType, setBreakdownType] = useState<'expense' | 'income'>('expense')
+  const [exporting, setExporting] = useState<'pdf' | 'excel' | null>(null)
 
   const { data: availableYears } = useQuery({
     queryKey: ['analytics', 'available-years'],
@@ -122,11 +126,56 @@ export function AnalyticsPage() {
     }
   }
 
+  const handleExport = async (format: 'pdf' | 'excel') => {
+    try {
+      setExporting(format)
+      const report = await analyticsApi.reportData({
+        period: apiPeriod,
+        year,
+        month,
+        months: rollingMonths,
+      })
+      if (format === 'excel') {
+        exportReportToExcel(report, chartData, periodLabel)
+        toast.success(`Laporan Excel (${periodLabel}) berhasil diunduh!`)
+      } else {
+        exportReportToPdf(report, chartData, periodLabel)
+        toast.success(`Preview cetak / simpan PDF (${periodLabel}) siap!`)
+      }
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Gagal mengekspor laporan.'))
+    } finally {
+      setExporting(null)
+    }
+  }
+
   return (
     <div className="space-y-5">
       <PageHeader
         title="Analitik & Laporan"
         description="Analisis pemasukan, pengeluaran, dan distribusi kategori per bulan, per tahun, atau rentang berjalan."
+        actions={
+          <>
+            <GlassButton
+              variant="glass"
+              size="sm"
+              disabled={exporting !== null}
+              onClick={() => handleExport('excel')}
+            >
+              <FileSpreadsheet className="h-4 w-4 text-[var(--success)]" />
+              {exporting === 'excel' ? 'Menyiapkan...' : 'Export Excel'}
+            </GlassButton>
+            <GlassButton
+              variant="primary"
+              size="sm"
+              disabled={exporting !== null}
+              onClick={() => handleExport('pdf')}
+            >
+              <FileText className="h-4 w-4" />
+              {exporting === 'pdf' ? 'Menyiapkan...' : 'Export PDF'}
+            </GlassButton>
+          </>
+        }
       />
 
       {/* Unified Period Selector Bar */}

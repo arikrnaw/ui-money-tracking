@@ -23,6 +23,7 @@ import { GlassButton } from '@/components/glass/glass-surfaces'
 import { GlassAvatar } from '@/components/glass/glass-data-display'
 import { WallpaperSwitcher } from './wallpaper-switcher'
 import { LanguageSwitcher } from './language-switcher'
+import { NotificationBell } from './notification-bell'
 import {
   GlassDropdown,
   GlassDropdownContent,
@@ -138,6 +139,7 @@ export function GlassHeader() {
             </GlassTooltipContent>
           </GlassTooltip>
 
+          <NotificationBell />
           <LanguageSwitcher />
           <WallpaperSwitcher />
 
