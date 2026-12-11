@@ -24,6 +24,20 @@ export interface UserUIPreferences {
   customBackdropUrl?: string | null
 }
 
+export type OAuthProvider = 'google'
+
+export interface OAuthAccount {
+  provider: OAuthProvider
+  email?: string | null
+  display_name?: string | null
+  avatar_url?: string | null
+  created_at: string
+}
+
+export interface OAuthProvidersStatus {
+  google: { enabled: boolean }
+}
+
 export interface User {
   id: string
   email: string
@@ -33,6 +47,7 @@ export interface User {
   locale: 'id' | 'en'
   whatsapp_phone?: string | null
   ui_preferences?: UserUIPreferences | null
+  has_password?: boolean
   is_active: boolean
   last_login_at?: string | null
   created_at?: string

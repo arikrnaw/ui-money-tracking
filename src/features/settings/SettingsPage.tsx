@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bot, Eye, EyeOff, Laptop, Lock, MessageSquare, Moon, Palette, Send, Sun, Upload, User } from 'lucide-react'
+import { Bot, Eye, EyeOff, Laptop, Link2, Lock, MessageSquare, Moon, Palette, Send, Sun, Unlink, Upload, User } from 'lucide-react'
 import { toast } from 'sonner'
 import { aiApi, authApi } from '@/services/api'
+import type { OAuthProvider } from '@/types/api'
 import { compressWallpaperFile } from '@/lib/image-compress'
 import { useAuthStore } from '@/stores/auth.store'
 import { useUIStore } from '@/stores/ui.store'
@@ -61,6 +62,48 @@ export function SettingsPage() {
     queryFn: () => aiApi.status(),
   })
 
+  const { data: oauthProviders } = useQuery({
+    queryKey: ['auth', 'oauth-providers'],
+    queryFn: () => authApi.oauthProviders(),
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const { data: connectedAccounts = [] } = useQuery({
+    queryKey: ['auth', 'oauth-accounts'],
+    queryFn: () => authApi.oauthAccounts(),
+  })
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const linked = params.get('oauth_linked')
+    const oauthErr = params.get('oauth_error')
+    if (!linked && !oauthErr) return
+    window.history.replaceState({}, document.title, window.location.pathname)
+    if (oauthErr) {
+      toast.error(oauthErr)
+    } else if (linked) {
+      toast.success('Akun Google berhasil dihubungkan!')
+      queryClient.invalidateQueries({ queryKey: ['auth', 'oauth-accounts'] })
+    }
+  }, [queryClient])
+
+  const linkOAuthMutation = useMutation({
+    mutationFn: (provider: OAuthProvider) => authApi.oauthLinkUrl(provider),
+    onSuccess: ({ url }) => {
+      window.location.href = url
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  })
+
+  const unlinkOAuthMutation = useMutation({
+    mutationFn: (provider: OAuthProvider) => authApi.oauthUnlink(provider),
+    onSuccess: (res) => {
+      queryClient.setQueryData(['auth', 'oauth-accounts'], res.accounts)
+      toast.success('Koneksi akun Google diputuskan.')
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  })
+
   const profileMutation = useMutation({
     mutationFn: () =>
       authApi.updateProfile({
@@ -91,12 +134,21 @@ export function SettingsPage() {
     onError: (err) => toast.error(getErrorMessage(err)),
   })
 
+  const hasPassword = user?.has_password !== false
+
   const passwordMutation = useMutation({
-    mutationFn: () => authApi.changePassword({ current_password: currentPassword, new_password: newPassword }),
-    onSuccess: () => {
-      toast.success('Password berhasil diubah.')
+    mutationFn: () =>
+      authApi.changePassword({
+        current_password: hasPassword ? currentPassword : undefined,
+        new_password: newPassword,
+      }),
+    onSuccess: async () => {
+      toast.success(hasPassword ? 'Password berhasil diubah.' : 'Password akun berhasil dibuat.')
       setCurrentPassword('')
       setNewPassword('')
+      if (!hasPassword && user) {
+        setUser({ ...user, has_password: true })
+      }
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   })
@@ -166,12 +218,17 @@ export function SettingsPage() {
           </div>
 
           <div className="space-y-3 border-t border-[var(--border-subtle)] pt-3">
-            <GlassInput
-              type="password"
-              placeholder="Password lama"
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-            />
+            <p className="text-xs font-medium text-[var(--muted-foreground)]">
+              {hasPassword ? 'Ubah Password' : 'Buat Password Akun (Opsional untuk login email)'}
+            </p>
+            {hasPassword && (
+              <GlassInput
+                type="password"
+                placeholder="Password lama"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+              />
+            )}
             <GlassInput
               type="password"
               placeholder="Password baru (min 8 karakter)"
@@ -181,14 +238,70 @@ export function SettingsPage() {
             <GlassButton
               variant="glass"
               size="sm"
-              disabled={!currentPassword || newPassword.length < 8 || passwordMutation.isPending}
+              disabled={(hasPassword && !currentPassword) || newPassword.length < 8 || passwordMutation.isPending}
               onClick={() => passwordMutation.mutate()}
             >
-              Ubah Password
+              {hasPassword ? 'Ubah Password' : 'Buat Password'}
             </GlassButton>
           </div>
         </GlassCard>
       </div>
+
+      {/* Connected Google Account */}
+      {(oauthProviders?.google.enabled || connectedAccounts.length > 0) && (() => {
+        const linked = connectedAccounts.find((a) => a.provider === 'google')
+        return (
+          <GlassCard className="p-5 space-y-4">
+            <div className="flex items-center gap-2">
+              <Link2 className="h-4 w-4 text-[var(--primary)]" />
+              <div>
+                <h2 className="font-display text-base font-semibold">Akun Login Terhubung (Google)</h2>
+                <p className="text-xs text-[var(--muted-foreground)]">
+                  Hubungkan akun Google untuk masuk 1 klik tanpa mengetik password.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3.5">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-semibold">Google</span>
+                  <GlassBadge variant={linked ? 'success' : 'default'}>
+                    {linked ? 'Terhubung' : 'Belum terhubung'}
+                  </GlassBadge>
+                </div>
+                <p className="mt-0.5 truncate text-xs text-[var(--muted-foreground)]">
+                  {linked ? linked.email || linked.display_name || 'Akun Google terhubung' : 'Login cepat pakai akun Google kamu'}
+                </p>
+              </div>
+
+              {linked ? (
+                <GlassButton
+                  variant="ghost"
+                  size="sm"
+                  disabled={unlinkOAuthMutation.isPending}
+                  onClick={() => unlinkOAuthMutation.mutate('google')}
+                  className="text-[var(--danger)] shrink-0"
+                >
+                  <Unlink className="h-3.5 w-3.5" />
+                  Putuskan
+                </GlassButton>
+              ) : (
+                <GlassButton
+                  variant="glass"
+                  size="sm"
+                  disabled={linkOAuthMutation.isPending}
+                  onClick={() => linkOAuthMutation.mutate('google')}
+                  className="shrink-0"
+                >
+                  <Link2 className="h-3.5 w-3.5" />
+                  Hubungkan
+                </GlassButton>
+              )}
+            </div>
+          </GlassCard>
+        )
+      })()}
 
       {/* BYOK AI API Key Configuration (Per Akun & Per Keluarga) */}
       <AiKeyConfigCard defaultScope="user" />

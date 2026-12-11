@@ -2,7 +2,8 @@ import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios'
 import { useAuthStore } from '@/stores/auth.store'
 import { useUIStore } from '@/stores/ui.store'
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:9081/api/v1').replace(/\/+$/, '')
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:9081/api/v1').replace(/\/+$/, '')
+const BASE_URL = API_BASE_URL
 
 export const apiClient = axios.create({
   baseURL: BASE_URL,
@@ -56,7 +57,8 @@ apiClient.interceptors.response.use(
     const isAuthRoute =
       original?.url?.includes('/auth/login') ||
       original?.url?.includes('/auth/register') ||
-      original?.url?.includes('/auth/refresh')
+      original?.url?.includes('/auth/refresh') ||
+      original?.url?.includes('/auth/oauth/exchange')
 
     if (status === 401 && original && !original._retry && !isAuthRoute) {
       original._retry = true

@@ -1,4 +1,4 @@
-import { apiClient } from '@/lib/axios'
+import { API_BASE_URL, apiClient } from '@/lib/axios'
 import type {
   AnalyticsOverview,
   ApiEnvelope,
@@ -10,6 +10,9 @@ import type {
   CategoryBreakdownResponse,
   Debt,
   Household,
+  OAuthAccount,
+  OAuthProvider,
+  OAuthProvidersStatus,
   RecurringRule,
   SavingGoal,
   Tag,
@@ -41,8 +44,33 @@ export const authApi = {
     const res = await apiClient.patch<ApiEnvelope<User>>('/auth/me', payload)
     return res.data.data
   },
-  changePassword: async (payload: { current_password: string; new_password: string }) => {
+  changePassword: async (payload: { current_password?: string; new_password: string }) => {
     const res = await apiClient.post<ApiEnvelope<{ changed: boolean }>>('/auth/change-password', payload)
+    return res.data.data
+  },
+  oauthProviders: async () => {
+    const res = await apiClient.get<ApiEnvelope<OAuthProvidersStatus>>('/auth/oauth/providers')
+    return res.data.data
+  },
+  getOAuthStartUrl: (provider: OAuthProvider) => `${API_BASE_URL}/auth/oauth/${provider}/start`,
+  oauthExchange: async (code: string) => {
+    const res = await apiClient.post<
+      ApiEnvelope<AuthResponse & { oauth_provider?: OAuthProvider; is_new_user?: boolean }>
+    >('/auth/oauth/exchange', { code })
+    return res.data.data
+  },
+  oauthAccounts: async () => {
+    const res = await apiClient.get<ApiEnvelope<OAuthAccount[]>>('/auth/oauth/accounts')
+    return res.data.data
+  },
+  oauthLinkUrl: async (provider: OAuthProvider) => {
+    const res = await apiClient.post<ApiEnvelope<{ url: string }>>(`/auth/oauth/${provider}/link-url`)
+    return res.data.data
+  },
+  oauthUnlink: async (provider: OAuthProvider) => {
+    const res = await apiClient.delete<ApiEnvelope<{ unlinked: OAuthProvider; accounts: OAuthAccount[] }>>(
+      `/auth/oauth/${provider}`,
+    )
     return res.data.data
   },
 }
