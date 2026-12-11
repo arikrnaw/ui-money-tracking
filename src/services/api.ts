@@ -294,17 +294,31 @@ export const recurringApi = {
 }
 
 export const analyticsApi = {
+  availableYears: async () => {
+    const res = await apiClient.get<ApiEnvelope<number[]>>('/analytics/available-years')
+    return res.data.data
+  },
   overview: async (params?: { year?: number; month?: number }) => {
     const res = await apiClient.get<ApiEnvelope<AnalyticsOverview>>('/analytics/overview', { params })
     return res.data.data
   },
-  cashflowTrend: async (months = 6) => {
-    const res = await apiClient.get<ApiEnvelope<CashflowTrendItem[]>>('/analytics/cashflow-trend', {
-      params: { months },
-    })
+  cashflowTrend: async (
+    input: number | { period?: 'month' | 'year' | 'rolling'; year?: number; month?: number; months?: number } = 6,
+  ) => {
+    const params = typeof input === 'number' ? { period: 'rolling', months: input } : input
+    const res = await apiClient.get<ApiEnvelope<Array<CashflowTrendItem & { label?: string }>>>(
+      '/analytics/cashflow-trend',
+      { params },
+    )
     return res.data.data
   },
-  categoryBreakdown: async (params?: { year?: number; month?: number; type?: 'income' | 'expense' }) => {
+  categoryBreakdown: async (params?: {
+    period?: 'month' | 'year' | 'rolling'
+    year?: number
+    month?: number
+    months?: number
+    type?: 'income' | 'expense'
+  }) => {
     const res = await apiClient.get<ApiEnvelope<CategoryBreakdownResponse>>('/analytics/category-breakdown', {
       params,
     })
