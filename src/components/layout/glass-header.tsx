@@ -49,6 +49,8 @@ export function GlassHeader() {
   const setTheme = useUIStore((s) => s.setTheme)
 
   const { user, refreshToken, clearSession } = useAuthStore()
+  const locale = useUIStore((s) => s.locale)
+  const setLocale = useUIStore((s) => s.setLocale)
   const { t } = useI18n()
 
   const crumb = resolveBreadcrumb(location.pathname)
@@ -78,16 +80,19 @@ export function GlassHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 px-4 pt-3 sm:px-6 lg:px-7 lg:pt-4">
-      <div className="glass-header flex h-14 items-center justify-between gap-3 rounded-full px-3.5 sm:px-5">
+    <header
+      style={{ top: 'env(safe-area-inset-top, 0px)' }}
+      className="sticky z-30 px-3 pt-2.5 sm:px-6 lg:px-7 lg:pt-4"
+    >
+      <div className="glass-header flex h-13.5 sm:h-14 items-center justify-between gap-2 sm:gap-3 rounded-full px-3 sm:px-5">
         {/* Left: Sidebar Trigger + Breadcrumbs */}
-        <div className="flex items-center gap-2.5 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
           <GlassButton
             variant="ghost"
             size="icon-sm"
             onClick={() => setMobileNavOpen(true)}
             aria-label="Open navigation menu"
-            className="lg:hidden"
+            className="lg:hidden shrink-0"
           >
             <Menu className="h-4.5 w-4.5" />
           </GlassButton>
@@ -97,77 +102,83 @@ export function GlassHeader() {
             size="icon-sm"
             onClick={toggleSidebar}
             aria-label="Toggle sidebar width"
-            className="hidden lg:inline-flex"
+            className="hidden lg:inline-flex shrink-0"
           >
             <PanelLeft className="h-4 w-4" />
           </GlassButton>
 
           <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm min-w-0">
-            <span className="hidden text-[var(--muted-foreground)] sm:inline whitespace-nowrap">
+            <span className="hidden text-[var(--muted-foreground)] md:inline whitespace-nowrap">
               {t(crumb.groupKey)}
             </span>
-            <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-[var(--subtle-foreground)] sm:inline" />
+            <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-[var(--subtle-foreground)] md:inline" />
             <span className="truncate font-medium text-[var(--foreground)]">{t(crumb.labelKey)}</span>
           </nav>
         </div>
 
-        {/* Right: Quick Add, Privacy Eye, Language, Wallpaper, Theme, Profile */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Right: Clean Mobile Controls (+, Bell, Profile) + Full Desktop Controls */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <GlassButton
             variant="primary"
             size="sm"
             onClick={() => setQuickTxOpen(true)}
-            className="rounded-full px-3.5"
+            aria-label={t('common.quickAdd')}
+            className="h-8.5 w-8.5 p-0 sm:h-8 sm:w-auto sm:px-3.5 rounded-full"
           >
             <Plus className="h-4 w-4" />
             <span className="hidden sm:inline">{t('common.quickAdd')}</span>
           </GlassButton>
 
-          <GlassTooltip delayDuration={120}>
-            <GlassTooltipTrigger asChild>
-              <GlassButton
-                variant="glass"
-                size="icon"
-                onClick={handleTogglePrivacy}
-                aria-label="Toggle privacy mode"
-              >
-                {privacyMode ? <EyeOff className="h-4 w-4 text-[var(--warning)]" /> : <Eye className="h-4 w-4" />}
-              </GlassButton>
-            </GlassTooltipTrigger>
-            <GlassTooltipContent side="bottom">
-              {privacyMode ? t('header.privacyOn') : t('cmd.togglePrivacy')}
-            </GlassTooltipContent>
-          </GlassTooltip>
-
           <NotificationBell />
-          <LanguageSwitcher />
-          <WallpaperSwitcher />
 
-          <GlassDropdown>
-            <GlassDropdownTrigger asChild>
-              <GlassButton variant="glass" size="icon" aria-label={t('theme.appearance')}>
-                {resolvedTheme === 'dark' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-              </GlassButton>
-            </GlassDropdownTrigger>
-            <GlassDropdownContent align="end">
-              <GlassDropdownLabel>{t('theme.appearance')}</GlassDropdownLabel>
-              <GlassDropdownItem onClick={() => handleThemeSelect('light')}>
-                <Sun className="h-4 w-4 text-[var(--muted-foreground)]" />
-                <span className="flex-1">{t('theme.light')}</span>
-                {theme === 'light' && <span className="text-xs font-medium text-[var(--primary)]">{t('common.active')}</span>}
-              </GlassDropdownItem>
-              <GlassDropdownItem onClick={() => handleThemeSelect('dark')}>
-                <Moon className="h-4 w-4 text-[var(--muted-foreground)]" />
-                <span className="flex-1">{t('theme.dark')}</span>
-                {theme === 'dark' && <span className="text-xs font-medium text-[var(--primary)]">{t('common.active')}</span>}
-              </GlassDropdownItem>
-              <GlassDropdownItem onClick={() => handleThemeSelect('system')}>
-                <Laptop className="h-4 w-4 text-[var(--muted-foreground)]" />
-                <span className="flex-1">{t('theme.system')}</span>
-                {theme === 'system' && <span className="text-xs font-medium text-[var(--primary)]">{t('common.active')}</span>}
-              </GlassDropdownItem>
-            </GlassDropdownContent>
-          </GlassDropdown>
+          <div className="hidden sm:flex items-center gap-2">
+            <GlassTooltip delayDuration={120}>
+              <GlassTooltipTrigger asChild>
+                <GlassButton
+                  variant="glass"
+                  size="icon"
+                  onClick={handleTogglePrivacy}
+                  aria-label="Toggle privacy mode"
+                >
+                  {privacyMode ? <EyeOff className="h-4 w-4 text-[var(--warning)]" /> : <Eye className="h-4 w-4" />}
+                </GlassButton>
+              </GlassTooltipTrigger>
+              <GlassTooltipContent side="bottom">
+                {privacyMode ? t('header.privacyOn') : t('cmd.togglePrivacy')}
+              </GlassTooltipContent>
+            </GlassTooltip>
+
+            <div className="hidden md:flex items-center gap-2">
+              <LanguageSwitcher />
+              <WallpaperSwitcher />
+            </div>
+
+            <GlassDropdown>
+              <GlassDropdownTrigger asChild>
+                <GlassButton variant="glass" size="icon" aria-label={t('theme.appearance')}>
+                  {resolvedTheme === 'dark' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+                </GlassButton>
+              </GlassDropdownTrigger>
+              <GlassDropdownContent align="end">
+                <GlassDropdownLabel>{t('theme.appearance')}</GlassDropdownLabel>
+                <GlassDropdownItem onClick={() => handleThemeSelect('light')}>
+                  <Sun className="h-4 w-4 text-[var(--muted-foreground)]" />
+                  <span className="flex-1">{t('theme.light')}</span>
+                  {theme === 'light' && <span className="text-xs font-medium text-[var(--primary)]">{t('common.active')}</span>}
+                </GlassDropdownItem>
+                <GlassDropdownItem onClick={() => handleThemeSelect('dark')}>
+                  <Moon className="h-4 w-4 text-[var(--muted-foreground)]" />
+                  <span className="flex-1">{t('theme.dark')}</span>
+                  {theme === 'dark' && <span className="text-xs font-medium text-[var(--primary)]">{t('common.active')}</span>}
+                </GlassDropdownItem>
+                <GlassDropdownItem onClick={() => handleThemeSelect('system')}>
+                  <Laptop className="h-4 w-4 text-[var(--muted-foreground)]" />
+                  <span className="flex-1">{t('theme.system')}</span>
+                  {theme === 'system' && <span className="text-xs font-medium text-[var(--primary)]">{t('common.active')}</span>}
+                </GlassDropdownItem>
+              </GlassDropdownContent>
+            </GlassDropdown>
+          </div>
 
           <GlassDropdown>
             <GlassDropdownTrigger asChild>
@@ -185,6 +196,33 @@ export function GlassHeader() {
                 <p className="truncate text-xs text-[var(--muted-foreground)]">{user?.email || '—'}</p>
               </div>
               <GlassDropdownSeparator />
+
+              {/* Mobile Quick Controls (moved from crowded topbar on small screens) */}
+              <div className="sm:hidden">
+                <GlassDropdownItem onClick={handleTogglePrivacy}>
+                  {privacyMode ? <EyeOff className="h-4 w-4 text-[var(--warning)]" /> : <Eye className="h-4 w-4 text-[var(--muted-foreground)]" />}
+                  <span className="flex-1">Mode Privasi</span>
+                  <span className="text-[11px] font-medium text-[var(--primary)]">{privacyMode ? 'Aktif' : 'Off'}</span>
+                </GlassDropdownItem>
+                <GlassDropdownItem onClick={() => handleThemeSelect(resolvedTheme === 'dark' ? 'light' : 'dark')}>
+                  {resolvedTheme === 'dark' ? <Sun className="h-4 w-4 text-[var(--muted-foreground)]" /> : <Moon className="h-4 w-4 text-[var(--muted-foreground)]" />}
+                  <span className="flex-1">Ganti Tema</span>
+                  <span className="text-[11px] font-medium text-[var(--muted-foreground)]">
+                    {resolvedTheme === 'dark' ? 'Light' : 'Dark'}
+                  </span>
+                </GlassDropdownItem>
+                <GlassDropdownItem onClick={() => setLocale(locale === 'id' ? 'en' : 'id')}>
+                  <span className="inline-flex h-4 w-4 items-center justify-center text-[10px] font-bold text-[var(--muted-foreground)]">
+                    {locale.toUpperCase()}
+                  </span>
+                  <span className="flex-1">Bahasa</span>
+                  <span className="text-[11px] font-medium text-[var(--muted-foreground)]">
+                    {locale === 'id' ? 'EN' : 'ID'}
+                  </span>
+                </GlassDropdownItem>
+                <GlassDropdownSeparator />
+              </div>
+
               <GlassDropdownItem onClick={() => navigate('/settings')}>
                 <Settings className="h-4 w-4 text-[var(--muted-foreground)]" />
                 <span className="flex-1">{t('header.accountSettings')}</span>

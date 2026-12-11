@@ -91,7 +91,7 @@ export function NotificationBell() {
         </GlassButton>
       </GlassPopoverTrigger>
 
-      <GlassPopoverContent align="end" className="w-[330px] sm:w-[380px] p-0 overflow-hidden">
+      <GlassPopoverContent align="end" className="w-[min(380px,calc(100vw-1.5rem))] p-0 overflow-hidden">
         <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
           <div className="flex items-center gap-2">
             <h3 className="font-display text-sm font-semibold text-[var(--foreground)]">Notifikasi</h3>

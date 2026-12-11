@@ -1,3 +1,4 @@
+import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { motion, useReducedMotion } from 'framer-motion'
@@ -10,9 +11,6 @@ import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { GlassAvatar } from '@/components/glass/glass-data-display'
 import {
-  GlassDialog,
-  GlassDialogContent,
-  GlassDialogTitle,
   GlassDropdown,
   GlassDropdownContent,
   GlassDropdownItem,
@@ -61,9 +59,9 @@ function SidebarContent({
   }
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       {/* Brand Row */}
-      <div className={cn('flex h-16 items-center px-4', collapsed ? 'justify-center' : 'justify-between')}>
+      <div className={cn('flex h-16 shrink-0 items-center px-4', collapsed ? 'justify-center' : 'justify-between')}>
         <NavLink to="/" onClick={onNavigate} className="flex items-center gap-2.5 min-w-0 focus-visible:outline-none">
           <BrandMark />
           {!collapsed && (
@@ -167,7 +165,10 @@ function SidebarContent({
       </div>
 
       {/* Navigation Groups */}
-      <nav aria-label="Primary Sidebar Navigation" className="flex-1 space-y-5 overflow-y-auto px-3 py-3">
+      <nav
+        aria-label="Primary Sidebar Navigation"
+        className="flex-1 min-h-0 space-y-5 overflow-y-auto overscroll-contain touch-pan-y px-3 py-3 [-webkit-overflow-scrolling:touch]"
+      >
         {NAVIGATION_GROUPS.map((group) => (
           <div key={group.title} className="space-y-1">
             {!collapsed ? (
@@ -250,7 +251,7 @@ function SidebarContent({
       )}
 
       {/* Profile Footer */}
-      <div className="border-t border-[var(--border-subtle)] p-2.5">
+      <div className="shrink-0 border-t border-[var(--border-subtle)] p-2.5">
         <NavLink
           to="/settings"
           onClick={onNavigate}
@@ -290,28 +291,38 @@ export function GlassSidebar() {
         </aside>
       </div>
 
-      <GlassDialog open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
-        <GlassDialogContent
-          hideClose
-          className="fixed left-3 top-3 h-[calc(100vh-1.5rem)] w-[280px] max-w-[calc(100vw-1.5rem)] translate-x-0 translate-y-0 rounded-[26px] p-0 max-h-none"
-        >
-          <GlassDialogTitle className="sr-only">Mobile Navigation</GlassDialogTitle>
-          <button
-            type="button"
-            onClick={() => setMobileNavOpen(false)}
-            aria-label="Close navigation menu"
-            className="absolute right-3.5 top-4 z-10 inline-flex h-8 w-8 items-center justify-center rounded-xl text-[var(--muted-foreground)] hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)] cursor-pointer"
+      <DialogPrimitive.Root open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-slate-950/40 backdrop-blur-[4px] transition-opacity duration-200 lg:hidden" />
+          <DialogPrimitive.Content
+            style={{
+              top: 'calc(env(safe-area-inset-top, 0px) + 0.75rem)',
+              bottom: 'calc(env(safe-area-inset-bottom, 0px) + 0.75rem)',
+              left: 'calc(env(safe-area-inset-left, 0px) + 0.75rem)',
+            }}
+            className="glass-overlay fixed z-50 flex w-[285px] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-[26px] p-0 text-[var(--foreground)] focus:outline-none lg:hidden"
           >
-            <X className="h-4 w-4" />
-          </button>
-          <SidebarContent
-            collapsed={false}
-            showCollapseToggle={false}
-            isMobile
-            onNavigate={() => setMobileNavOpen(false)}
-          />
-        </GlassDialogContent>
-      </GlassDialog>
+            <DialogPrimitive.Title className="sr-only">Mobile Navigation</DialogPrimitive.Title>
+            <DialogPrimitive.Description className="sr-only">
+              Menu navigasi utama aplikasi
+            </DialogPrimitive.Description>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(false)}
+              aria-label="Close navigation menu"
+              className="absolute right-3.5 top-4 z-20 inline-flex h-8 w-8 items-center justify-center rounded-xl text-[var(--muted-foreground)] hover:bg-[var(--surface-hover)] hover:text-[var(--foreground)] cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <SidebarContent
+              collapsed={false}
+              showCollapseToggle={false}
+              isMobile
+              onNavigate={() => setMobileNavOpen(false)}
+            />
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
     </>
   )
 }
