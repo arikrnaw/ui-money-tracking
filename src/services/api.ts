@@ -469,8 +469,43 @@ export const aiApi = {
         provider: string
         created_transaction_ids: string[]
         reply: string
+        has_pending_draft?: boolean
       }>
     >('/webhooks/waha/simulate', { text })
+    return res.data.data
+  },
+  chatHistory: async () => {
+    const res = await apiClient.get<
+      ApiEnvelope<{
+        messages: Array<{
+          id: string
+          direction: 'in' | 'out'
+          body: string
+          ai_provider: string | null
+          created_transaction_ids: string[] | null
+          created_at: string
+        }>
+        has_pending_draft: boolean
+      }>
+    >('/ai/chat/history')
+    return res.data.data
+  },
+  clearChatHistory: async () => {
+    const res = await apiClient.delete<ApiEnvelope<{ cleared: boolean }>>('/ai/chat/history')
+    return res.data.data
+  },
+  chat: async (payload: {
+    text?: string
+    images?: Array<{ base64: string; mime_type: string }>
+  }) => {
+    const res = await apiClient.post<
+      ApiEnvelope<{
+        provider: string
+        created_transaction_ids: string[]
+        reply: string
+        has_pending_draft: boolean
+      }>
+    >('/ai/chat', payload, { timeout: 60000 })
     return res.data.data
   },
 }
