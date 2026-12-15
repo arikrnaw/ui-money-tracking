@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ImagePlus, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { categoriesApi, tagsApi, transactionsApi, walletsApi } from '@/services/api'
 import { getErrorMessage } from '@/lib/axios'
 import { toInputDate } from '@/lib/format'
+import { compressReceiptFile } from '@/lib/image-compress'
+import { parseReceiptUrls } from '@/components/shared/receipt-viewer-dialog'
 import type { Transaction, TransactionType } from '@/types/api'
 import { GlassSheet } from '@/components/shared/glass-sheet'
 import { GlassButton, GlassInput, GlassTextarea } from '@/components/glass/glass-surfaces'
@@ -29,6 +31,9 @@ export function QuickTransactionDrawer({ open, onOpenChange, initialTx }: QuickT
   const [txDate, setTxDate] = useState(toInputDate())
   const [notes, setNotes] = useState('')
   const [selectedTags, setSelectedTags] = useState<string[]>([])
+  const [receiptUrls, setReceiptUrls] = useState<string[]>([])
+  const [receiptTouched, setReceiptTouched] = useState(false)
+  const receiptInputRef = useRef<HTMLInputElement>(null)
 
   const { data: walletsRes } = useQuery({
     queryKey: ['wallets', 'active'],
@@ -44,6 +49,11 @@ export function QuickTransactionDrawer({ open, onOpenChange, initialTx }: QuickT
     queryKey: ['tags'],
     queryFn: () => tagsApi.list(),
     enabled: open,
+  })
+  const { data: txDetail } = useQuery({
+    queryKey: ['transactions', 'detail', initialTx?.id],
+    queryFn: () => transactionsApi.detail(initialTx!.id),
+    enabled: open && Boolean(initialTx?.id && initialTx?.has_receipt),
   })
 
   const wallets = walletsRes?.data || []
@@ -63,6 +73,8 @@ export function QuickTransactionDrawer({ open, onOpenChange, initialTx }: QuickT
       setTxDate(toInputDate(initialTx.transaction_date))
       setNotes(initialTx.notes || '')
       setSelectedTags((initialTx.tags || []).map((t) => t.id))
+      setReceiptUrls(parseReceiptUrls(initialTx.receipt_url))
+      setReceiptTouched(false)
     } else {
       setType('expense')
       setAmount('')
@@ -72,11 +84,37 @@ export function QuickTransactionDrawer({ open, onOpenChange, initialTx }: QuickT
       setTxDate(toInputDate())
       setNotes('')
       setSelectedTags([])
+      setReceiptUrls([])
+      setReceiptTouched(false)
       setCategoryId('')
       if (wallets.length && !walletId) setWalletId(wallets[0].id)
       if (wallets.length > 1 && !targetWalletId) setTargetWalletId(wallets[1].id)
     }
   }, [open, initialTx, wallets.length])
+
+  useEffect(() => {
+    if (txDetail?.receipt_url && !receiptTouched) {
+      setReceiptUrls(parseReceiptUrls(txDetail.receipt_url))
+    }
+  }, [txDetail, receiptTouched])
+
+  const handleReceiptFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (!files.length) return
+    const remaining = Math.max(0, 5 - receiptUrls.length)
+    if (remaining === 0) {
+      toast.info('Maksimal 5 foto struk per transaksi.')
+      return
+    }
+    try {
+      const compressed = await Promise.all(files.slice(0, remaining).map((f) => compressReceiptFile(f)))
+      setReceiptUrls((prev) => [...prev, ...compressed.map((c) => c.previewUrl)])
+      setReceiptTouched(true)
+    } catch {
+      toast.error('Gagal memproses foto struk.')
+    }
+  }
 
   useEffect(() => {
     if (!walletId && wallets.length) setWalletId(wallets[0].id)
@@ -98,6 +136,14 @@ export function QuickTransactionDrawer({ open, onOpenChange, initialTx }: QuickT
         merchant: merchant.trim() || null,
         notes: notes.trim() || null,
         tag_ids: selectedTags,
+      }
+      if (!initialTx || receiptTouched) {
+        payload.receipt_url =
+          receiptUrls.length === 0
+            ? null
+            : receiptUrls.length === 1
+              ? receiptUrls[0]
+              : JSON.stringify(receiptUrls)
       }
       if (type === 'transfer') {
         payload.target_wallet_id = targetWalletId
@@ -322,6 +368,57 @@ export function QuickTransactionDrawer({ open, onOpenChange, initialTx }: QuickT
             onChange={(e) => setNotes(e.target.value)}
             className="min-h-[64px]"
           />
+        </div>
+
+        {/* Receipt Photos */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <label className="text-xs font-medium text-[var(--muted-foreground)]">
+              Foto Struk / Bukti Bayar (Opsional)
+            </label>
+            <input
+              ref={receiptInputRef}
+              type="file"
+              accept="image/*"
+              multiple
+              className="hidden"
+              onChange={handleReceiptFiles}
+            />
+            <GlassButton
+              type="button"
+              variant="glass"
+              size="sm"
+              disabled={receiptUrls.length >= 5}
+              onClick={() => receiptInputRef.current?.click()}
+            >
+              <ImagePlus className="h-3.5 w-3.5" />
+              Tambah Foto ({receiptUrls.length}/5)
+            </GlassButton>
+          </div>
+          {receiptUrls.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {receiptUrls.map((url, idx) => (
+                <div key={idx} className="relative">
+                  <img
+                    src={url}
+                    alt={`Struk ${idx + 1}`}
+                    className="h-16 w-16 rounded-xl border border-[var(--border-subtle)] object-cover"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Hapus foto struk"
+                    onClick={() => {
+                      setReceiptUrls((prev) => prev.filter((_, i) => i !== idx))
+                      setReceiptTouched(true)
+                    }}
+                    className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--destructive)] text-white shadow cursor-pointer"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </GlassSheet>

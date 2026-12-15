@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Calendar, Download, Pencil, Plus, RotateCcw, Trash2 } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Calendar, Download, Pencil, Plus, ReceiptText, RotateCcw, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { categoriesApi, transactionsApi, walletsApi } from '@/services/api'
 import { getErrorMessage } from '@/lib/axios'
@@ -12,6 +12,7 @@ import { MoneyAmount } from '@/components/shared/money-amount'
 import { GlassButton, GlassCard, GlassInput } from '@/components/glass/glass-surfaces'
 import { GlassBadge, GlassEmptyState, GlassSearch, GlassSkeleton } from '@/components/glass/glass-data-display'
 import { GlassConfirmDialog } from '@/components/glass/glass-confirm-dialog'
+import { ReceiptViewerDialog } from '@/components/shared/receipt-viewer-dialog'
 import { QuickTransactionDrawer } from './QuickTransactionDrawer'
 import { cn } from '@/lib/utils'
 
@@ -30,6 +31,7 @@ export function TransactionsPage() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [editingTx, setEditingTx] = useState<Transaction | null>(null)
   const [deletingTx, setDeletingTx] = useState<Transaction | null>(null)
+  const [viewingReceiptTxId, setViewingReceiptTxId] = useState<string | null>(null)
 
   const filters = {
     page,
@@ -371,6 +373,16 @@ export function TransactionsPage() {
                       </td>
                       <td className="px-4 py-3 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
+                          {tx.has_receipt && (
+                            <GlassButton
+                              variant="ghost"
+                              size="icon-sm"
+                              title="Lihat Foto Struk"
+                              onClick={() => setViewingReceiptTxId(tx.id)}
+                            >
+                              <ReceiptText className="h-3.5 w-3.5 text-[var(--primary)]" />
+                            </GlassButton>
+                          )}
                           <GlassButton
                             variant="ghost"
                             size="icon-sm"
@@ -417,6 +429,11 @@ export function TransactionsPage() {
       </GlassCard>
 
       <QuickTransactionDrawer open={drawerOpen} onOpenChange={setDrawerOpen} initialTx={editingTx} />
+
+      <ReceiptViewerDialog
+        transactionId={viewingReceiptTxId}
+        onOpenChange={(open) => !open && setViewingReceiptTxId(null)}
+      />
 
       <GlassConfirmDialog
         open={Boolean(deletingTx)}

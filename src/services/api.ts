@@ -175,6 +175,10 @@ export const transactionsApi = {
     const res = await apiClient.post<ApiEnvelope<Transaction[]>>('/transactions/list', body)
     return res.data
   },
+  detail: async (id: string) => {
+    const res = await apiClient.get<ApiEnvelope<Transaction>>(`/transactions/${id}`)
+    return res.data.data
+  },
   create: async (payload: Record<string, unknown>) => {
     const res = await apiClient.post<ApiEnvelope<Transaction>>('/transactions', payload)
     return res.data.data

@@ -150,6 +150,7 @@ export interface Transaction {
   notes?: string | null
   merchant?: string | null
   receipt_url?: string | null
+  has_receipt?: boolean
   wallet_name?: string
   wallet_color?: string
   target_wallet_name?: string | null

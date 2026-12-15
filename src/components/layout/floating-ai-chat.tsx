@@ -6,6 +6,8 @@ import {
   Check,
   ImagePlus,
   Loader2,
+  Mic,
+  MicOff,
   Send,
   Settings,
   Sparkles,
@@ -15,6 +17,7 @@ import {
 import { toast } from 'sonner'
 import { aiApi } from '@/services/api'
 import { useAuthStore } from '@/stores/auth.store'
+import { useUIStore } from '@/stores/ui.store'
 import { getErrorMessage } from '@/lib/axios'
 import { compressReceiptFile } from '@/lib/image-compress'
 import { GlassButton } from '@/components/glass/glass-surfaces'
@@ -84,14 +87,106 @@ export function FloatingAiChat({
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const activeHouseholdId = useAuthStore((s) => s.activeHouseholdId)
+  const locale = useUIStore((s) => s.locale)
 
   const [input, setInput] = useState('')
   const [attachments, setAttachments] = useState<LocalAttachment[]>([])
   const [optimisticItems, setOptimisticItems] = useState<ChatBubbleItem[]>([])
   const [hasPendingDraft, setHasPendingDraft] = useState(false)
+  const [isListening, setIsListening] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const scrollEndRef = useRef<HTMLDivElement>(null)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const recognitionRef = useRef<any>(null)
+  const voiceBaseInputRef = useRef('')
+
+  useEffect(() => {
+    if (!open && recognitionRef.current) {
+      try {
+        recognitionRef.current.stop()
+      } catch {
+        // ignore
+      }
+      setIsListening(false)
+    }
+  }, [open])
+
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop()
+        } catch {
+          // ignore
+        }
+      }
+    }
+  }, [])
+
+  const toggleVoiceInput = () => {
+    if (isListening) {
+      try {
+        recognitionRef.current?.stop()
+      } catch {
+        // ignore
+      }
+      setIsListening(false)
+      return
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const win = window as any
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition
+    if (!SpeechRec) {
+      toast.error('Browser ini belum mendukung Voice Input. Gunakan Safari iOS, Chrome, atau Edge.')
+      return
+    }
+
+    try {
+      const recognition = new SpeechRec()
+      recognition.lang = locale === 'en' ? 'en-US' : 'id-ID'
+      recognition.interimResults = true
+      recognition.continuous = false
+      recognition.maxAlternatives = 1
+
+      voiceBaseInputRef.current = input.trim()
+
+      recognition.onstart = () => {
+        setIsListening(true)
+      }
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      recognition.onresult = (event: any) => {
+        let transcript = ''
+        for (let i = 0; i < event.results.length; i += 1) {
+          transcript += event.results[i][0].transcript
+        }
+        const prefix = voiceBaseInputRef.current
+        setInput(prefix ? `${prefix} ${transcript.trim()}` : transcript.trim())
+      }
+
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      recognition.onerror = (event: any) => {
+        setIsListening(false)
+        if (event?.error === 'not-allowed') {
+          toast.error('Izin mikrofon ditolak. Aktifkan izin mikrofon di pengaturan browser.')
+        } else if (event?.error && event.error !== 'no-speech' && event.error !== 'aborted') {
+          toast.error(`Voice input gagal (${event.error}).`)
+        }
+      }
+
+      recognition.onend = () => {
+        setIsListening(false)
+      }
+
+      recognitionRef.current = recognition
+      recognition.start()
+    } catch {
+      setIsListening(false)
+      toast.error('Gagal menyalakan mikrofon.')
+    }
+  }
 
   const { data: aiStatus } = useQuery({
     queryKey: ['ai', 'status', activeHouseholdId],
@@ -451,10 +546,27 @@ export function FloatingAiChat({
           </div>
         )}
 
+        {/* Live Voice Listening Pill */}
+        {isListening && (
+          <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[var(--danger-border)] bg-[var(--danger-surface)] px-4 py-1.5 text-xs text-[var(--danger)]">
+            <span className="inline-flex items-center gap-2 font-medium">
+              <span className="h-2 w-2 rounded-full bg-[var(--danger)] animate-ping" />
+              Mendengarkan suara ({locale === 'en' ? 'EN' : 'ID'})... silakan bicara
+            </span>
+            <button
+              type="button"
+              onClick={toggleVoiceInput}
+              className="font-semibold underline cursor-pointer"
+            >
+              Selesai
+            </button>
+          </div>
+        )}
+
         {/* Composer */}
         <div
           style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 0.75rem)' }}
-          className="flex shrink-0 items-end gap-2 border-t border-[var(--border-subtle)] px-3 pt-2.5 sm:pb-3"
+          className="flex shrink-0 items-end gap-1.5 sm:gap-2 border-t border-[var(--border-subtle)] px-3 pt-2.5 sm:pb-3"
         >
           <input
             ref={fileInputRef}
@@ -475,6 +587,19 @@ export function FloatingAiChat({
             className="shrink-0"
           >
             <ImagePlus className="h-4 w-4" />
+          </GlassButton>
+
+          <GlassButton
+            type="button"
+            variant={isListening ? 'destructive' : 'glass'}
+            size="icon"
+            title={isListening ? 'Hentikan rekam suara' : 'Bicara ke AI (Voice Input)'}
+            aria-label={isListening ? 'Hentikan rekam suara' : 'Voice Input'}
+            disabled={sendMutation.isPending}
+            onClick={toggleVoiceInput}
+            className={cn('shrink-0', isListening && 'animate-pulse')}
+          >
+            {isListening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
           </GlassButton>
 
           <textarea

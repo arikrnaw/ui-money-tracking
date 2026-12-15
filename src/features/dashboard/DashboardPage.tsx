@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -8,6 +9,7 @@ import {
   HandCoins,
   PieChart as PieIcon,
   Plus,
+  ReceiptText,
   Target,
   TrendingUp,
   Wallet,
@@ -29,6 +31,7 @@ import { useUIStore } from '@/stores/ui.store'
 import { formatCurrency, formatMonthLabel, formatShortDate } from '@/lib/format'
 import { PageHeader } from '@/components/shared/page-header'
 import { MoneyAmount } from '@/components/shared/money-amount'
+import { ReceiptViewerDialog } from '@/components/shared/receipt-viewer-dialog'
 import { GlassButton, GlassCard } from '@/components/glass/glass-surfaces'
 import { GlassBadge, GlassChart, GlassSkeleton } from '@/components/glass/glass-data-display'
 import { cn } from '@/lib/utils'
@@ -37,6 +40,7 @@ export function DashboardPage() {
   const setQuickTxOpen = useUIStore((s) => s.setQuickTxOpen)
   const locale = useUIStore((s) => s.locale)
   const privacyMode = useUIStore((s) => s.privacyMode)
+  const [viewingReceiptTxId, setViewingReceiptTxId] = useState<string | null>(null)
 
   const { data: overview, isLoading } = useQuery({
     queryKey: ['analytics', 'overview'],
@@ -441,6 +445,16 @@ export function DashboardPage() {
                 </div>
               </div>
               <div className="flex items-center gap-2 shrink-0">
+                {tx.has_receipt && (
+                  <GlassButton
+                    variant="ghost"
+                    size="icon-sm"
+                    title="Lihat Foto Struk"
+                    onClick={() => setViewingReceiptTxId(tx.id)}
+                  >
+                    <ReceiptText className="h-3.5 w-3.5 text-[var(--primary)]" />
+                  </GlassButton>
+                )}
                 <GlassBadge variant={tx.type === 'income' ? 'success' : tx.type === 'expense' ? 'danger' : 'info'}>
                   {tx.type}
                 </GlassBadge>
@@ -455,6 +469,11 @@ export function DashboardPage() {
           ))}
         </div>
       </GlassCard>
+
+      <ReceiptViewerDialog
+        transactionId={viewingReceiptTxId}
+        onOpenChange={(open) => !open && setViewingReceiptTxId(null)}
+      />
     </div>
   )
 }
