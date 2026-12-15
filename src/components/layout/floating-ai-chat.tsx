@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { aiApi } from '@/services/api'
+import { aiApi, type AiPendingDraftSummary } from '@/services/api'
 import { useAuthStore } from '@/stores/auth.store'
 import { useUIStore } from '@/stores/ui.store'
 import { getErrorMessage } from '@/lib/axios'
@@ -93,6 +93,7 @@ export function FloatingAiChat({
   const [attachments, setAttachments] = useState<LocalAttachment[]>([])
   const [optimisticItems, setOptimisticItems] = useState<ChatBubbleItem[]>([])
   const [hasPendingDraft, setHasPendingDraft] = useState(false)
+  const [pendingDrafts, setPendingDrafts] = useState<AiPendingDraftSummary[]>([])
   const [isListening, setIsListening] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -203,6 +204,7 @@ export function FloatingAiChat({
   useEffect(() => {
     if (historyData) {
       setHasPendingDraft(Boolean(historyData.has_pending_draft))
+      setPendingDrafts(historyData.pending_drafts || [])
     }
   }, [historyData])
 
@@ -225,10 +227,11 @@ export function FloatingAiChat({
   }, [open, messages.length])
 
   const sendMutation = useMutation({
-    mutationFn: async ({ text, imgs }: { text: string; imgs: LocalAttachment[] }) =>
+    mutationFn: async ({ text, imgs, draftId }: { text: string; imgs: LocalAttachment[]; draftId?: string }) =>
       aiApi.chat({
         text: text.trim() || undefined,
         images: imgs.map((i) => ({ base64: i.base64, mime_type: i.mime_type })),
+        draft_id: draftId,
       }),
     onMutate: ({ text, imgs }) => {
       const tempId = `opt-${Date.now()}`
@@ -247,6 +250,7 @@ export function FloatingAiChat({
     onSuccess: (res) => {
       setOptimisticItems([])
       setHasPendingDraft(Boolean(res.has_pending_draft))
+      setPendingDrafts(res.pending_drafts || [])
       queryClient.invalidateQueries({ queryKey: ['ai', 'chat-history', activeHouseholdId] })
       // Refresh seluruh data finansial kalau ada perubahan / mutasi dari AI
       if (res.created_transaction_ids?.length || res.provider !== 'command') {
@@ -272,6 +276,7 @@ export function FloatingAiChat({
     onSuccess: () => {
       setOptimisticItems([])
       setHasPendingDraft(false)
+      setPendingDrafts([])
       queryClient.invalidateQueries({ queryKey: ['ai', 'chat-history', activeHouseholdId] })
       toast.success('Riwayat chat AI dibersihkan.')
     },
@@ -304,7 +309,7 @@ export function FloatingAiChat({
     }
   }
 
-  const handleSend = (overrideText?: string) => {
+  const handleSend = (overrideText?: string, targetDraftId?: string) => {
     if (sendMutation.isPending) return
     const textToSend = overrideText !== undefined ? overrideText : input
     const imgsToSend = overrideText !== undefined ? [] : attachments
@@ -314,7 +319,7 @@ export function FloatingAiChat({
       setInput('')
       setAttachments([])
     }
-    sendMutation.mutate({ text: textToSend, imgs: imgsToSend })
+    sendMutation.mutate({ text: textToSend, imgs: imgsToSend, draftId: targetDraftId })
   }
 
   const aiUnconfigured = aiStatus && aiStatus.active_source === 'none'
@@ -495,26 +500,91 @@ export function FloatingAiChat({
 
           {/* One-Tap Draft Confirmation Bar when AI is waiting for receipt confirmation */}
           {hasPendingDraft && !sendMutation.isPending && (
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <GlassButton
-                variant="primary"
-                size="sm"
-                onClick={() => handleSend('ya')}
-                className="text-xs"
-              >
-                <Check className="h-3.5 w-3.5" />
-                Ya, Catat Sekarang
-              </GlassButton>
-              <GlassButton
-                variant="glass"
-                size="sm"
-                onClick={() => handleSend('batal')}
-                className="text-xs text-[var(--danger)]"
-              >
-                <X className="h-3.5 w-3.5" />
-                Batalkan Draft
-              </GlassButton>
-            </div>
+            pendingDrafts.length > 1 ? (
+              <div className="space-y-2 pt-1">
+                <p className="text-[11px] font-medium text-[var(--muted-foreground)]">
+                  Pilih struk yang mau dicatat atau dibatalkan ({pendingDrafts.length} draft):
+                </p>
+                <div className="space-y-1.5">
+                  {pendingDrafts.map((d) => (
+                    <div
+                      key={d.id}
+                      className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-solid)] px-3 py-2 shadow-sm"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-[var(--foreground)]">
+                          {d.index}. {d.title}
+                        </p>
+                        <p className="truncate text-[11px] text-[var(--muted-foreground)]">
+                          Rp {Math.round(d.amount || 0).toLocaleString('id-ID')} · {d.wallet_name}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        <GlassButton
+                          variant="primary"
+                          size="sm"
+                          onClick={() => handleSend('ya', d.id)}
+                          className="h-7 px-2.5 text-[11px]"
+                        >
+                          <Check className="h-3 w-3" />
+                          Catat
+                        </GlassButton>
+                        <GlassButton
+                          variant="glass"
+                          size="sm"
+                          onClick={() => handleSend('batal', d.id)}
+                          className="h-7 px-2 text-[11px] text-[var(--danger)]"
+                          aria-label={`Batalkan draft ${d.title}`}
+                        >
+                          <X className="h-3 w-3" />
+                        </GlassButton>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  <GlassButton
+                    variant="primary"
+                    size="sm"
+                    onClick={() => handleSend('ya semua')}
+                    className="text-xs"
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                    Catat Semua
+                  </GlassButton>
+                  <GlassButton
+                    variant="glass"
+                    size="sm"
+                    onClick={() => handleSend('batal semua')}
+                    className="text-xs text-[var(--danger)]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    Batal Semua
+                  </GlassButton>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <GlassButton
+                  variant="primary"
+                  size="sm"
+                  onClick={() => handleSend('ya', pendingDrafts[0]?.id)}
+                  className="text-xs"
+                >
+                  <Check className="h-3.5 w-3.5" />
+                  Ya, Catat Sekarang
+                </GlassButton>
+                <GlassButton
+                  variant="glass"
+                  size="sm"
+                  onClick={() => handleSend('batal', pendingDrafts[0]?.id)}
+                  className="text-xs text-[var(--danger)]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                  Batalkan Draft
+                </GlassButton>
+              </div>
+            )
           )}
 
           <div ref={scrollEndRef} />

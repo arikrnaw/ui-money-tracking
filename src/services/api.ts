@@ -439,6 +439,18 @@ export interface AiConfigPatchPayload {
   clear_openai_key?: boolean
 }
 
+export interface AiPendingDraftSummary {
+  id: string
+  index: number
+  title: string
+  amount: number
+  type: 'income' | 'expense' | 'transfer'
+  wallet_name: string
+  transaction_date: string | null
+  item_count: number
+  photo_count: number
+}
+
 export const aiApi = {
   status: async () => {
     const res = await apiClient.get<ApiEnvelope<AiStatusResponse>>('/ai/status')
@@ -490,6 +502,7 @@ export const aiApi = {
           created_at: string
         }>
         has_pending_draft: boolean
+        pending_drafts?: AiPendingDraftSummary[]
       }>
     >('/ai/chat/history')
     return res.data.data
@@ -501,6 +514,7 @@ export const aiApi = {
   chat: async (payload: {
     text?: string
     images?: Array<{ base64: string; mime_type: string }>
+    draft_id?: string
   }) => {
     const res = await apiClient.post<
       ApiEnvelope<{
@@ -508,6 +522,7 @@ export const aiApi = {
         created_transaction_ids: string[]
         reply: string
         has_pending_draft: boolean
+        pending_drafts?: AiPendingDraftSummary[]
       }>
     >('/ai/chat', payload, { timeout: 60000 })
     return res.data.data
