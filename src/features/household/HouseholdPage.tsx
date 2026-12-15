@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Shield, Trash2, UserPlus, Users } from 'lucide-react'
+import { MessageCircle, Plus, Save, Shield, Trash2, Unlink, UserPlus, Users } from 'lucide-react'
 import { toast } from 'sonner'
 import { auditLogsApi, householdsApi } from '@/services/api'
 import { useAuthStore } from '@/stores/auth.store'
@@ -26,12 +26,17 @@ export function HouseholdPage() {
   const [newOpen, setNewOpen] = useState(false)
   const [newName, setNewName] = useState('')
   const [newCutoff, setNewCutoff] = useState('1')
+  const [waGroupId, setWaGroupId] = useState('')
 
   const { data: detail } = useQuery({
     queryKey: ['household', activeId],
     queryFn: () => householdsApi.detail(activeId),
     enabled: Boolean(activeId),
   })
+
+  useEffect(() => {
+    setWaGroupId(detail?.whatsapp_group_id || '')
+  }, [detail?.whatsapp_group_id, activeId])
 
   const { data: logsRes } = useQuery({
     queryKey: ['audit-logs', activeId],
@@ -73,6 +78,23 @@ export function HouseholdPage() {
     onSuccess: () => {
       toast.success('Anggota dihapus dari buku kas.')
       queryClient.invalidateQueries({ queryKey: ['household', activeId] })
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  })
+
+  const saveWaGroupMutation = useMutation({
+    mutationFn: (groupId: string | null) =>
+      householdsApi.update(activeId, { whatsapp_group_id: groupId ? groupId.trim() : null }),
+    onSuccess: async (updated) => {
+      const updatedList = await householdsApi.list()
+      setHouseholds(updatedList)
+      queryClient.invalidateQueries({ queryKey: ['household', activeId] })
+      queryClient.invalidateQueries({ queryKey: ['audit-logs', activeId] })
+      toast.success(
+        updated.whatsapp_group_id
+          ? 'Grup WhatsApp berhasil ditautkan! AI sekarang aktif membalas di grup tersebut.'
+          : 'Tautan Grup WhatsApp berhasil diputus.',
+      )
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   })
@@ -189,6 +211,68 @@ export function HouseholdPage() {
           )}
         </GlassCard>
       </div>
+
+      {/* WhatsApp Group Link Card */}
+      <GlassCard className="p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <MessageCircle className="h-4 w-4 text-[var(--primary)]" />
+            <div>
+              <h2 className="font-display text-base font-semibold">Grup WhatsApp Keluarga</h2>
+              <p className="text-xs text-[var(--muted-foreground)]">
+                Tautkan grup WA khusus keuangan agar AI otomatis membalas semua pesan &amp; struk di grup tersebut.
+              </p>
+            </div>
+          </div>
+          <GlassBadge variant={detail?.whatsapp_group_id ? 'success' : 'default'}>
+            {detail?.whatsapp_group_id ? 'Terhubung' : 'Belum Terhubung'}
+          </GlassBadge>
+        </div>
+
+        <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3 text-xs text-[var(--muted-foreground)] space-y-1">
+          <p className="font-medium text-[var(--foreground)]">Cara mendapatkan ID Grup:</p>
+          <p>1. Pastikan nomor WhatsApp bot sudah masuk ke dalam grup WA tujuan.</p>
+          <p>
+            2. Ketik <code className="rounded bg-[var(--surface-solid)] px-1.5 py-0.5 font-mono text-[var(--foreground)]">/idgrup</code> di grup tersebut, lalu salin ID berakhiran{' '}
+            <code className="rounded bg-[var(--surface-solid)] px-1.5 py-0.5 font-mono text-[var(--foreground)]">@g.us</code> dan tempel di bawah.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <GlassInput
+            placeholder="cth. 120363123456789012@g.us"
+            value={waGroupId}
+            onChange={(e) => setWaGroupId(e.target.value)}
+            disabled={!isOwner || saveWaGroupMutation.isPending}
+            className="min-w-[240px] flex-1 font-mono text-xs"
+          />
+          {isOwner && (
+            <>
+              <GlassButton
+                variant="primary"
+                size="sm"
+                disabled={saveWaGroupMutation.isPending || waGroupId.trim() === (detail?.whatsapp_group_id || '')}
+                onClick={() => saveWaGroupMutation.mutate(waGroupId.trim() || null)}
+              >
+                <Save className="h-3.5 w-3.5" />
+                Simpan
+              </GlassButton>
+              {detail?.whatsapp_group_id && (
+                <GlassButton
+                  variant="glass"
+                  size="sm"
+                  disabled={saveWaGroupMutation.isPending}
+                  onClick={() => saveWaGroupMutation.mutate(null)}
+                  className="text-[var(--danger)]"
+                >
+                  <Unlink className="h-3.5 w-3.5" />
+                  Putuskan
+                </GlassButton>
+              )}
+            </>
+          )}
+        </div>
+      </GlassCard>
 
       {/* Shared Household AI Key (BYOK) */}
       <AiKeyConfigCard lockedScope="household" />
