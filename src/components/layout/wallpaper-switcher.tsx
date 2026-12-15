@@ -12,6 +12,7 @@ import {
 } from '@/components/glass/glass-overlays'
 import { cn } from '@/lib/utils'
 import { compressWallpaperFile } from '@/lib/image-compress'
+import { resolveMediaUrl } from '@/lib/axios'
 
 const GLASS_MODES: { value: GlassIntensity; label: string }[] = [
   { value: 'subtle', label: 'Clear Crystal' },
@@ -144,7 +145,7 @@ export function WallpaperSwitcher() {
             <div className="relative flex h-14 w-full items-center justify-center overflow-hidden rounded-lg border border-dashed border-[var(--border-strong)] bg-[var(--surface-subtle)]">
               {customBackdropUrl ? (
                 <img
-                  src={customBackdropUrl}
+                  src={resolveMediaUrl(customBackdropUrl)}
                   alt="Custom wallpaper"
                   className="h-full w-full object-cover"
                 />

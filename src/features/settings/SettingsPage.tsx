@@ -7,7 +7,7 @@ import type { OAuthProvider } from '@/types/api'
 import { compressWallpaperFile } from '@/lib/image-compress'
 import { useAuthStore } from '@/stores/auth.store'
 import { useUIStore } from '@/stores/ui.store'
-import { getErrorMessage } from '@/lib/axios'
+import { getErrorMessage, resolveMediaUrl } from '@/lib/axios'
 import { ACCENT_PRESETS, WALLPAPER_PRESETS, type GlassIntensity, type ThemeMode } from '@/constants/wallpapers'
 import { PageHeader } from '@/components/shared/page-header'
 import { AiKeyConfigCard } from '@/components/shared/ai-key-config-card'
@@ -500,7 +500,7 @@ export function SettingsPage() {
               >
                 <div
                   className="mb-1.5 h-16 w-full rounded-xl bg-cover bg-center"
-                  style={{ backgroundImage: `url(${customBackdropUrl})` }}
+                  style={{ backgroundImage: `url(${resolveMediaUrl(customBackdropUrl)})` }}
                 />
                 <p className="truncate text-xs font-semibold">Foto Kustom</p>
               </button>

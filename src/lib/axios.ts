@@ -5,6 +5,16 @@ import { useUIStore } from '@/stores/ui.store'
 export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:9081/api/v1').replace(/\/+$/, '')
 const BASE_URL = API_BASE_URL
 
+export function resolveMediaUrl(url?: string | null): string {
+  if (!url || typeof url !== 'string') return ''
+  const trimmed = url.trim()
+  if (!trimmed) return ''
+  if (trimmed.startsWith('/media/')) {
+    return `${API_BASE_URL}${trimmed}`
+  }
+  return trimmed
+}
+
 export const apiClient = axios.create({
   baseURL: BASE_URL,
   timeout: 20000,

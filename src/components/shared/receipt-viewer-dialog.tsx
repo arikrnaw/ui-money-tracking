@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight, Download, Loader2, ReceiptText } from 'lucide-react'
 import { transactionsApi } from '@/services/api'
+import { resolveMediaUrl } from '@/lib/axios'
 import { formatShortDate } from '@/lib/format'
 import { useUIStore } from '@/stores/ui.store'
 import { MoneyAmount } from './money-amount'
@@ -22,13 +23,15 @@ export function parseReceiptUrls(raw?: string | null): string[] {
     try {
       const parsed = JSON.parse(trimmed)
       if (Array.isArray(parsed)) {
-        return parsed.filter((u): u is string => typeof u === 'string' && u.length > 0)
+        return parsed
+          .filter((u): u is string => typeof u === 'string' && u.length > 0)
+          .map((u) => resolveMediaUrl(u))
       }
     } catch {
       // fallback to single url
     }
   }
-  return [trimmed]
+  return [resolveMediaUrl(trimmed)]
 }
 
 interface ReceiptViewerDialogProps {

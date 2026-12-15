@@ -1,4 +1,5 @@
 import { useUIStore } from '@/stores/ui.store'
+import { resolveMediaUrl } from '@/lib/axios'
 import { WALLPAPER_ASSETS } from '@/constants/wallpapers'
 
 export function TahoeBackdrop() {
@@ -21,7 +22,7 @@ export function TahoeBackdrop() {
         : ambientBackdrop === 'prism'
           ? WALLPAPER_ASSETS.prism
           : ambientBackdrop === 'custom'
-            ? customBackdropUrl || WALLPAPER_ASSETS.tahoe
+            ? resolveMediaUrl(customBackdropUrl) || WALLPAPER_ASSETS.tahoe
             : null
 
   return (
