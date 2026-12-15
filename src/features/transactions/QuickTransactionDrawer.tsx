@@ -85,12 +85,16 @@ export function QuickTransactionDrawer({ open, onOpenChange, initialTx }: QuickT
 
   const saveMutation = useMutation({
     mutationFn: async () => {
+      const isToday = txDate === toInputDate()
+      const txTimestamp = isToday
+        ? new Date().toISOString()
+        : new Date(`${txDate}T12:00:00+07:00`).toISOString()
       const payload: Record<string, unknown> = {
         wallet_id: walletId,
         type,
         amount: Number(amount),
         title: title.trim() || (type === 'transfer' ? 'Transfer Antar Dompet' : 'Transaksi'),
-        transaction_date: new Date(`${txDate}T12:00:00Z`).toISOString(),
+        transaction_date: txTimestamp,
         merchant: merchant.trim() || null,
         notes: notes.trim() || null,
         tag_ids: selectedTags,
