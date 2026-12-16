@@ -297,15 +297,134 @@ export const recurringApi = {
   },
 }
 
+export interface AnalyticsPeriodQuery {
+  period?: 'month' | 'year' | 'rolling' | 'custom'
+  year?: number
+  month?: number
+  months?: number
+  date_from?: string
+  date_to?: string
+  wallet_id?: string
+}
+
+export interface AnalyticsPeriodTotals {
+  income: number
+  expense: number
+  net: number
+  savings_rate_pct: number
+  income_count: number
+  expense_count: number
+  tx_count: number
+}
+
+export interface AnalyticsDeepDiveData {
+  period: {
+    mode: 'month' | 'year' | 'rolling' | 'custom'
+    label: string
+    previous_label: string
+    start_date: string
+    end_date: string
+    wallet_id: string | null
+  }
+  comparison: {
+    current: AnalyticsPeriodTotals
+    previous: AnalyticsPeriodTotals
+    delta: {
+      income_diff: number
+      income_pct: number | null
+      expense_diff: number
+      expense_pct: number | null
+      net_diff: number
+      net_pct: number | null
+    }
+  }
+  behavior: {
+    days_elapsed: number
+    total_days: number
+    avg_daily_expense: number
+    avg_daily_income: number
+    avg_expense_tx: number
+    peak_expense_day: { date: string; total: number } | null
+    is_current_month: boolean
+    forecast: {
+      remaining_days: number
+      upcoming_recurring_count: number
+      upcoming_recurring_expense: number
+      projected_month_expense: number
+      projected_with_recurring: number
+    } | null
+  }
+  weekday_pattern: Array<{
+    day_idx: number
+    label: string
+    total_expense: number
+    tx_count: number
+    avg_per_tx: number
+  }>
+  wallet_breakdown: Array<{
+    wallet_id: string
+    wallet_name: string
+    wallet_type: string
+    income: number
+    expense: number
+    transfer_out: number
+    net: number
+    tx_count: number
+    expense_share_pct: number
+  }>
+  top_merchants: Array<{
+    name: string
+    total: number
+    tx_count: number
+    avg_amount: number
+    share_pct: number
+  }>
+  category_comparison: Array<{
+    category_id: string | null
+    category_name: string
+    category_color: string
+    current_total: number
+    previous_total: number
+    diff: number
+    diff_pct: number | null
+    tx_count: number
+    share_pct: number
+  }>
+  top_transactions: Array<{
+    id: string
+    type: 'income' | 'expense' | 'transfer'
+    title: string
+    amount: number
+    date: string
+    merchant: string | null
+    wallet_name: string
+    category_name: string
+    category_color: string
+  }>
+}
+
+export interface AnalyticsAiInsight {
+  provider: string
+  model: string
+  generated_at: string
+  health_score: number
+  health_label: string
+  headline: string
+  highlights: string[]
+  recommendations: string[]
+}
+
 export interface AnalyticsReportData {
   household_name: string
   currency: string
   generated_at: string
   period: {
-    mode: 'month' | 'year' | 'rolling'
+    mode: 'month' | 'year' | 'rolling' | 'custom'
     year: number
     month: number | null
     months: number | null
+    start_date?: string
+    end_date?: string
   }
   summary: {
     total_income: number
@@ -316,6 +435,11 @@ export interface AnalyticsReportData {
     transaction_count: number
     net_worth: number
   }
+  comparison?: AnalyticsDeepDiveData['comparison']
+  behavior?: AnalyticsDeepDiveData['behavior']
+  wallet_breakdown?: AnalyticsDeepDiveData['wallet_breakdown']
+  top_merchants?: AnalyticsDeepDiveData['top_merchants']
+  weekday_pattern?: AnalyticsDeepDiveData['weekday_pattern']
   expense_breakdown: Array<{
     category_name: string
     category_color: string
@@ -354,9 +478,7 @@ export const analyticsApi = {
     const res = await apiClient.get<ApiEnvelope<AnalyticsOverview>>('/analytics/overview', { params })
     return res.data.data
   },
-  cashflowTrend: async (
-    input: number | { period?: 'month' | 'year' | 'rolling'; year?: number; month?: number; months?: number } = 6,
-  ) => {
+  cashflowTrend: async (input: number | AnalyticsPeriodQuery = 6) => {
     const params = typeof input === 'number' ? { period: 'rolling', months: input } : input
     const res = await apiClient.get<ApiEnvelope<Array<CashflowTrendItem & { label?: string }>>>(
       '/analytics/cashflow-trend',
@@ -364,24 +486,23 @@ export const analyticsApi = {
     )
     return res.data.data
   },
-  categoryBreakdown: async (params?: {
-    period?: 'month' | 'year' | 'rolling'
-    year?: number
-    month?: number
-    months?: number
-    type?: 'income' | 'expense'
-  }) => {
+  categoryBreakdown: async (params?: AnalyticsPeriodQuery & { type?: 'income' | 'expense' }) => {
     const res = await apiClient.get<ApiEnvelope<CategoryBreakdownResponse>>('/analytics/category-breakdown', {
       params,
     })
     return res.data.data
   },
-  reportData: async (params?: {
-    period?: 'month' | 'year' | 'rolling'
-    year?: number
-    month?: number
-    months?: number
-  }) => {
+  deepDive: async (params?: AnalyticsPeriodQuery) => {
+    const res = await apiClient.get<ApiEnvelope<AnalyticsDeepDiveData>>('/analytics/deep-dive', { params })
+    return res.data.data
+  },
+  aiInsight: async (params?: AnalyticsPeriodQuery) => {
+    const res = await apiClient.post<ApiEnvelope<AnalyticsAiInsight>>('/analytics/ai-insight', params || {}, {
+      timeout: 60000,
+    })
+    return res.data.data
+  },
+  reportData: async (params?: AnalyticsPeriodQuery) => {
     const res = await apiClient.get<ApiEnvelope<AnalyticsReportData>>('/analytics/report-data', { params })
     return res.data.data
   },

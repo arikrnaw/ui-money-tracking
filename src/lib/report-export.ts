@@ -31,7 +31,7 @@ export function exportReportToExcel(
   const wb = XLSX.utils.book_new()
 
   // Sheet 1: Ringkasan
-  const summaryRows = [
+  const summaryRows: Array<Array<string | number>> = [
     ['LAPORAN KEUANGAN — VITRA MONEY'],
     ['Buku Kas', report.household_name],
     ['Periode', periodLabel],
@@ -47,8 +47,29 @@ export function exportReportToExcel(
     ['Total Net Worth Saat Ini', report.summary.net_worth],
     ['Jumlah Transaksi', report.summary.transaction_count],
   ]
+  if (report.behavior) {
+    summaryRows.push(
+      [],
+      ['Perilaku Belanja', 'Nilai'],
+      ['Rata-rata Pengeluaran / Hari', report.behavior.avg_daily_expense],
+      ['Rata-rata per Transaksi Keluar', report.behavior.avg_expense_tx],
+      ['Hari Terboros', report.behavior.peak_expense_day ? `${report.behavior.peak_expense_day.date} (${report.behavior.peak_expense_day.total})` : '-'],
+    )
+    if (report.behavior.forecast) {
+      summaryRows.push(['Proyeksi Pengeluaran Akhir Bulan', report.behavior.forecast.projected_with_recurring])
+    }
+  }
+  if (report.comparison) {
+    summaryRows.push(
+      [],
+      ['Perbandingan vs Periode Sebelumnya', 'Selisih', 'Perubahan (%)'],
+      ['Pemasukan', report.comparison.delta.income_diff, report.comparison.delta.income_pct !== null ? `${report.comparison.delta.income_pct}%` : '-'],
+      ['Pengeluaran', report.comparison.delta.expense_diff, report.comparison.delta.expense_pct !== null ? `${report.comparison.delta.expense_pct}%` : '-'],
+      ['Arus Kas Bersih', report.comparison.delta.net_diff, report.comparison.delta.net_pct !== null ? `${report.comparison.delta.net_pct}%` : '-'],
+    )
+  }
   const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows)
-  wsSummary['!cols'] = [{ wch: 34 }, { wch: 24 }]
+  wsSummary['!cols'] = [{ wch: 36 }, { wch: 24 }, { wch: 16 }]
   XLSX.utils.book_append_sheet(wb, wsSummary, 'Ringkasan')
 
   // Sheet 2: Arus Kas
@@ -70,7 +91,37 @@ export function exportReportToExcel(
   wsCat['!cols'] = [{ wch: 14 }, { wch: 26 }, { wch: 18 }, { wch: 18 }, { wch: 12 }]
   XLSX.utils.book_append_sheet(wb, wsCat, 'Kategori')
 
-  // Sheet 4: Daftar Transaksi
+  // Sheet 4: Per Dompet
+  if (report.wallet_breakdown && report.wallet_breakdown.length > 0) {
+    const walletRows = [
+      ['Dompet', 'Tipe', 'Pemasukan', 'Pengeluaran', 'Arus Bersih', 'Transaksi', 'Porsi Pengeluaran (%)'],
+      ...report.wallet_breakdown.map((w) => [
+        w.wallet_name,
+        w.wallet_type,
+        w.income,
+        w.expense,
+        w.net,
+        w.tx_count,
+        w.expense_share_pct,
+      ]),
+    ]
+    const wsWallet = XLSX.utils.aoa_to_sheet(walletRows)
+    wsWallet['!cols'] = [{ wch: 22 }, { wch: 14 }, { wch: 18 }, { wch: 18 }, { wch: 18 }, { wch: 12 }, { wch: 20 }]
+    XLSX.utils.book_append_sheet(wb, wsWallet, 'Per Dompet')
+  }
+
+  // Sheet 5: Top Merchant
+  if (report.top_merchants && report.top_merchants.length > 0) {
+    const merchantRows = [
+      ['Merchant / Pos', 'Frekuensi', 'Rata-rata', 'Total Pengeluaran', 'Porsi (%)'],
+      ...report.top_merchants.map((m) => [m.name, m.tx_count, m.avg_amount, m.total, m.share_pct]),
+    ]
+    const wsMerchant = XLSX.utils.aoa_to_sheet(merchantRows)
+    wsMerchant['!cols'] = [{ wch: 28 }, { wch: 12 }, { wch: 18 }, { wch: 20 }, { wch: 12 }]
+    XLSX.utils.book_append_sheet(wb, wsMerchant, 'Top Merchant')
+  }
+
+  // Sheet 6: Daftar Transaksi
   const txRows = [
     ['Tanggal', 'Tipe', 'Judul', 'Dompet', 'Dompet Tujuan', 'Kategori', 'Nominal', 'Biaya Admin', 'Merchant', 'Catatan'],
     ...report.transactions.map((tx) => [
@@ -148,6 +199,40 @@ export function exportReportToPdf(
         `,
       )
       .join('') || '<tr><td colspan="4" class="empty">Belum ada arus kas tercatat.</td></tr>'
+
+  const renderWalletRows = () => {
+    const list = report.wallet_breakdown || []
+    if (!list.length) return '<tr><td colspan="4" class="empty">Belum ada aktivitas dompet.</td></tr>'
+    return list
+      .map(
+        (w) => `
+          <tr>
+            <td><strong>${escapeHtml(w.wallet_name)}</strong> <span class="sub">(${w.tx_count}x)</span></td>
+            <td class="num green">${escapeHtml(fmt(w.income))}</td>
+            <td class="num red">${escapeHtml(fmt(w.expense))}</td>
+            <td class="num bold ${w.net >= 0 ? 'green' : 'red'}">${w.net >= 0 ? '+' : '-'}${escapeHtml(fmt(Math.abs(w.net)))}</td>
+          </tr>
+        `,
+      )
+      .join('')
+  }
+
+  const renderMerchantRows = () => {
+    const list = report.top_merchants || []
+    if (!list.length) return '<tr><td colspan="4" class="empty">Belum ada data merchant.</td></tr>'
+    return list
+      .map(
+        (m) => `
+          <tr>
+            <td>${escapeHtml(m.name)}</td>
+            <td class="num">${m.tx_count}x</td>
+            <td class="num">${m.share_pct}%</td>
+            <td class="num bold red">${escapeHtml(fmt(m.total))}</td>
+          </tr>
+        `,
+      )
+      .join('')
+  }
 
   const renderTxRows = () => {
     if (!report.transactions.length) {
@@ -292,6 +377,23 @@ export function exportReportToPdf(
       <table>
         <thead><tr><th>Kategori</th><th class="num">Jml</th><th class="num">Porsi</th><th class="num">Total</th></tr></thead>
         <tbody>${renderCategoryRows(report.income_breakdown)}</tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <h2>Breakdown per Dompet</h2>
+      <table>
+        <thead><tr><th>Dompet</th><th class="num">Masuk</th><th class="num">Keluar</th><th class="num">Bersih</th></tr></thead>
+        <tbody>${renderWalletRows()}</tbody>
+      </table>
+    </div>
+    <div>
+      <h2>Top Merchant Pengeluaran</h2>
+      <table>
+        <thead><tr><th>Merchant / Pos</th><th class="num">Jml</th><th class="num">Porsi</th><th class="num">Total</th></tr></thead>
+        <tbody>${renderMerchantRows()}</tbody>
       </table>
     </div>
   </div>
