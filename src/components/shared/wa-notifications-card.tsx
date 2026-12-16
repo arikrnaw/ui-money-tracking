@@ -52,6 +52,16 @@ const ITEMS: Array<{
     title: 'Rekap Akhir Bulan Otomatis',
     description: 'Dikirim tiap tanggal terakhir bulan (19:00 WIB) berisi laporan bulanan & net worth.',
   },
+  {
+    key: 'login_alerts',
+    title: 'Notif Aktivitas Login (WA Pribadi & Push)',
+    description: 'Peringatan keamanan tiap ada login baru (Email/Google) lengkap dengan perangkat & IP — dikirim pribadi, tidak ke grup WA.',
+  },
+  {
+    key: 'activity_logs',
+    title: 'Log Aktivitas Transaksi & Buku Kas (WA Pribadi)',
+    description: 'Pantau real-time saat ada transaksi baru, edit/hapus transaksi, sesuaikan saldo, atau ubah anggota — hanya ke WA pribadi Owner & Push HP.',
+  },
 ]
 
 export function WaNotificationsCard() {

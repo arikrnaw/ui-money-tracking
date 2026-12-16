@@ -536,6 +536,8 @@ export interface NotificationPreferences {
   auto_post_confirm: boolean
   weekly_summary: boolean
   monthly_summary: boolean
+  login_alerts: boolean
+  activity_logs: boolean
 }
 
 export interface NotificationSettingsResponse {
