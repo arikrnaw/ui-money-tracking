@@ -570,6 +570,21 @@ export interface NotificationInboxResponse {
   items: NotificationItem[]
 }
 
+export interface PushDeviceItem {
+  id: string
+  endpoint: string
+  device_label: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface PushStatusResponse {
+  configured: boolean
+  vapid_public_key: string | null
+  subscribed_count: number
+  devices: PushDeviceItem[]
+}
+
 export const notificationsApi = {
   list: async (limit = 25) => {
     const res = await apiClient.get<ApiEnvelope<NotificationInboxResponse>>('/notifications', {
@@ -599,8 +614,37 @@ export const notificationsApi = {
   },
   sendTest: async (kind: 'ping' | 'recap' = 'recap') => {
     const res = await apiClient.post<
-      ApiEnvelope<{ sent: boolean; saved_in_app: boolean; sent_whatsapp: boolean; delivered_count: number }>
+      ApiEnvelope<{
+        sent: boolean
+        saved_in_app: boolean
+        sent_whatsapp: boolean
+        delivered_count: number
+        sent_push?: boolean
+        push_delivered_count?: number
+      }>
     >('/notifications/test', { kind })
+    return res.data.data
+  },
+  pushStatus: async () => {
+    const res = await apiClient.get<ApiEnvelope<PushStatusResponse>>('/notifications/push/status')
+    return res.data.data
+  },
+  pushSubscribe: async (payload: {
+    endpoint: string
+    keys: { p256dh: string; auth: string }
+    device_label?: string
+  }) => {
+    const res = await apiClient.post<ApiEnvelope<PushStatusResponse>>('/notifications/push/subscribe', payload)
+    return res.data.data
+  },
+  pushUnsubscribe: async (payload: { endpoint?: string; id?: string }) => {
+    const res = await apiClient.post<ApiEnvelope<PushStatusResponse>>('/notifications/push/unsubscribe', payload)
+    return res.data.data
+  },
+  pushTest: async () => {
+    const res = await apiClient.post<
+      ApiEnvelope<{ sent: boolean; sent_count: number; total_targets: number; removed_expired: number }>
+    >('/notifications/push/test')
     return res.data.data
   },
 }

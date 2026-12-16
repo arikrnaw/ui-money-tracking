@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vitra-money-v1'
+const CACHE_NAME = 'vitra-money-v2'
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',
@@ -59,4 +59,59 @@ self.addEventListener('fetch', (event) => {
       fetch(request).catch(() => caches.match('/'))
     )
   }
+})
+
+// Web Push Notification handler (Safari iOS 16.4+ PWA, Android, Desktop)
+self.addEventListener('push', (event) => {
+  let data = {
+    title: 'Vitra Money',
+    body: 'Ada pembaruan keuangan baru untuk kamu.',
+    url: '/',
+    tag: 'vitra-money',
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+  }
+
+  if (event.data) {
+    try {
+      const parsed = event.data.json()
+      data = { ...data, ...parsed }
+    } catch {
+      const text = event.data.text()
+      if (text) data.body = text
+    }
+  }
+
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body,
+      icon: data.icon || '/icons/icon-192.png',
+      badge: data.badge || '/icons/icon-192.png',
+      tag: data.tag || 'vitra-money',
+      renotify: true,
+      data: { url: data.url || '/' },
+    })
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const targetUrl = (event.notification.data && event.notification.data.url) || '/'
+
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ('focus' in client && client.url.startsWith(self.location.origin)) {
+          if ('navigate' in client && targetUrl) {
+            client.navigate(targetUrl).catch(() => undefined)
+          }
+          return client.focus()
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl)
+      }
+      return undefined
+    })
+  )
 })
