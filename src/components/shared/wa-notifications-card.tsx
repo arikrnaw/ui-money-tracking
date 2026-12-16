@@ -317,7 +317,8 @@ export function WaNotificationsCard() {
 
       <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
         {ITEMS.map((item) => {
-          const enabled = prefs ? Boolean(prefs[item.key]) : true
+          const defaultOn = item.key !== 'login_alerts' && item.key !== 'activity_logs'
+          const enabled = prefs ? Boolean(prefs[item.key]) : defaultOn
           return (
             <button
               key={item.key}
