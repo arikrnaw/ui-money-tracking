@@ -771,3 +771,33 @@ export const notificationsApi = {
     return res.data.data
   },
 }
+
+export interface SystemRuntimeStatus {
+  app_name: string
+  env: string
+  server_time: string
+  maintenance_mode: {
+    enabled: boolean
+    message: string
+  }
+  announcement: {
+    enabled: boolean
+    level: 'info' | 'warning' | 'danger'
+    title: string
+    message: string
+  }
+  feature_flags: {
+    registration_enabled: boolean
+    google_oauth_enabled: boolean
+    ai_chat_enabled: boolean
+    whatsapp_bot_enabled: boolean
+    web_push_enabled: boolean
+  }
+}
+
+export const systemApi = {
+  status: async () => {
+    const res = await apiClient.get<ApiEnvelope<SystemRuntimeStatus>>('/system/status')
+    return res.data.data
+  },
+}

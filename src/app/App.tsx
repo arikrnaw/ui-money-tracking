@@ -8,6 +8,7 @@ import { useUIStore } from '@/stores/ui.store'
 import { authApi } from '@/services/api'
 import { GlassTooltipProvider } from '@/components/glass/glass-overlays'
 import { GlassErrorBoundary } from '@/components/shared/error-boundary'
+import { SystemStatusGuard } from '@/components/shared/system-status-guard'
 import { AppShell } from '@/components/layout/app-shell'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { DashboardPage } from '@/features/dashboard/DashboardPage'
@@ -85,7 +86,8 @@ export function App() {
         <QueryClientProvider client={queryClient}>
           <BrowserRouter>
             <GlassErrorBoundary>
-              <Routes>
+              <SystemStatusGuard>
+                <Routes>
                 <Route path="/login" element={<LoginPage />} />
                 <Route
                   path="/"
@@ -108,7 +110,8 @@ export function App() {
                   <Route path="settings" element={<SettingsPage />} />
                 </Route>
                 <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
+                </Routes>
+              </SystemStatusGuard>
             </GlassErrorBoundary>
           </BrowserRouter>
           <Toaster
