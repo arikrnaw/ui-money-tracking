@@ -15,6 +15,7 @@ import {
 import { toast } from 'sonner'
 import { assistantApi, type ReminderItem } from '@/services/api'
 import { getErrorMessage } from '@/lib/axios'
+import { useAuthStore } from '@/stores/auth.store'
 import { PageHeader } from '@/components/shared/page-header'
 import { GlassButton, GlassCard, GlassInput } from '@/components/glass/glass-surfaces'
 import { GlassBadge, GlassSkeleton } from '@/components/glass/glass-data-display'
@@ -59,6 +60,7 @@ function defaultTomorrowMorning(): string {
 
 export function AssistantPage() {
   const qc = useQueryClient()
+  const activeHouseholdId = useAuthStore((s) => s.activeHouseholdId)
   const [tab, setTab] = useState<TabKey>('shopping')
 
   // Shopping form
@@ -74,12 +76,12 @@ export function AssistantPage() {
   const [remNotes, setRemNotes] = useState('')
 
   const shoppingQuery = useQuery({
-    queryKey: ['assistant', 'shopping'],
+    queryKey: ['assistant', 'shopping', activeHouseholdId],
     queryFn: () => assistantApi.listShopping(),
   })
 
   const remindersQuery = useQuery({
-    queryKey: ['assistant', 'reminders'],
+    queryKey: ['assistant', 'reminders', activeHouseholdId],
     queryFn: () => assistantApi.listReminders(),
   })
 
