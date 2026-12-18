@@ -852,6 +852,7 @@ export const assistantApi = {
     title: string
     remind_at: string
     repeat_type?: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly'
+    target_channel?: 'personal' | 'group' | 'both'
     notes?: string | null
   }) => {
     const res = await apiClient.post<ApiEnvelope<ReminderItem>>('/assistant/reminders', payload)

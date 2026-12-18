@@ -31,6 +31,12 @@ const REPEAT_LABELS: Record<ReminderItem['repeat_type'], string> = {
   yearly: 'Tahunan',
 }
 
+const CHANNEL_LABELS: Record<ReminderItem['target_channel'], string> = {
+  personal: 'WA Pribadi',
+  group: 'Grup WA',
+  both: 'Pribadi + Grup',
+}
+
 function formatRp(val: number | null | undefined): string {
   if (!val) return ''
   return `Rp ${Math.round(val).toLocaleString('id-ID')}`
@@ -73,6 +79,7 @@ export function AssistantPage() {
   const [remTitle, setRemTitle] = useState('')
   const [remAt, setRemAt] = useState(defaultTomorrowMorning)
   const [remRepeat, setRemRepeat] = useState<ReminderItem['repeat_type']>('none')
+  const [remChannel, setRemChannel] = useState<ReminderItem['target_channel']>('personal')
   const [remNotes, setRemNotes] = useState('')
 
   const shoppingQuery = useQuery({
@@ -134,6 +141,7 @@ export function AssistantPage() {
         title: remTitle.trim(),
         remind_at: remAt,
         repeat_type: remRepeat,
+        target_channel: remChannel,
         notes: remNotes.trim() || null,
       }),
     onSuccess: () => {
@@ -424,7 +432,7 @@ export function AssistantPage() {
                 value={remTitle}
                 onChange={(e) => setRemTitle(e.target.value)}
                 placeholder="Apa yang perlu diingatkan? (cth: Servis motor, Bayar pajak STNK)"
-                className="sm:col-span-5"
+                className="sm:col-span-4"
               />
               <GlassInput
                 type="datetime-local"
@@ -443,15 +451,23 @@ export function AssistantPage() {
                 <option value="monthly">Rutin Bulanan</option>
                 <option value="yearly">Rutin Tahunan</option>
               </select>
+              <select
+                value={remChannel}
+                onChange={(e) => setRemChannel(e.target.value as ReminderItem['target_channel'])}
+                className="glass-input h-10 rounded-xl px-3 text-xs text-[var(--foreground)] sm:col-span-2"
+              >
+                <option value="personal">WA Pribadi</option>
+                <option value="group">Grup WA</option>
+                <option value="both">Pribadi + Grup</option>
+              </select>
               <GlassButton
                 type="submit"
                 variant="primary"
                 size="sm"
                 disabled={!remTitle.trim() || !remAt || createRemMut.isPending}
-                className="h-10 sm:col-span-2"
+                className="h-10 sm:col-span-1"
               >
                 <Plus className="h-4 w-4" />
-                Simpan
               </GlassButton>
               <GlassInput
                 value={remNotes}
@@ -512,6 +528,9 @@ export function AssistantPage() {
                               {REPEAT_LABELS[r.repeat_type]}
                             </GlassBadge>
                           )}
+                          <GlassBadge tone="neutral" showIcon={false}>
+                            {CHANNEL_LABELS[r.target_channel] || 'WA Pribadi'}
+                          </GlassBadge>
                         </div>
                         <p className="text-xs text-[var(--muted-foreground)]">
                           <Clock className="mr-1 inline h-3 w-3" />
