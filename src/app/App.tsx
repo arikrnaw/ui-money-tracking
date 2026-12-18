@@ -18,6 +18,7 @@ import { BudgetsPage } from '@/features/budgets/BudgetsPage'
 import { SavingGoalsPage } from '@/features/goals/SavingGoalsPage'
 import { DebtsPage } from '@/features/debts/DebtsPage'
 import { RecurringPage } from '@/features/recurring/RecurringPage'
+import { AssistantPage } from '@/features/assistant/AssistantPage'
 import { AnalyticsPage } from '@/features/analytics/AnalyticsPage'
 import { CategoriesPage } from '@/features/categories/CategoriesPage'
 import { HouseholdPage } from '@/features/household/HouseholdPage'
@@ -104,6 +105,7 @@ export function App() {
                   <Route path="goals" element={<SavingGoalsPage />} />
                   <Route path="debts" element={<DebtsPage />} />
                   <Route path="recurring" element={<RecurringPage />} />
+                  <Route path="assistant" element={<AssistantPage />} />
                   <Route path="analytics" element={<AnalyticsPage />} />
                   <Route path="categories" element={<CategoriesPage />} />
                   <Route path="household" element={<HouseholdPage />} />

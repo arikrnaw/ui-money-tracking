@@ -12,6 +12,7 @@ import { ACCENT_PRESETS, WALLPAPER_PRESETS, type GlassIntensity, type ThemeMode 
 import { PageHeader } from '@/components/shared/page-header'
 import { AiKeyConfigCard } from '@/components/shared/ai-key-config-card'
 import { WaNotificationsCard } from '@/components/shared/wa-notifications-card'
+import { SiriShortcutCard } from '@/components/shared/siri-shortcut-card'
 import { GlassButton, GlassCard, GlassInput } from '@/components/glass/glass-surfaces'
 import { GlassBadge } from '@/components/glass/glass-data-display'
 import { cn } from '@/lib/utils'
@@ -306,6 +307,9 @@ export function SettingsPage() {
 
       {/* Smart WhatsApp Notifications */}
       <WaNotificationsCard />
+
+      {/* Siri Shortcut & iPhone Back-Tap */}
+      <SiriShortcutCard />
 
       {/* BYOK AI API Key Configuration (Per Akun & Per Keluarga) */}
       <AiKeyConfigCard defaultScope="user" />

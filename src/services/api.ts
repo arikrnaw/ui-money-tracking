@@ -801,3 +801,141 @@ export const systemApi = {
     return res.data.data
   },
 }
+
+export interface ReminderItem {
+  id: string
+  household_id: string
+  title: string
+  notes: string | null
+  remind_at: string
+  repeat_type: 'none' | 'daily' | 'weekly' | 'monthly'
+  target_channel: 'personal' | 'group' | 'both'
+  status: 'pending' | 'sent' | 'done' | 'cancelled'
+  last_sent_at: string | null
+  created_by_name?: string | null
+  created_at: string
+}
+
+export interface ShoppingItem {
+  id: string
+  household_id: string
+  name: string
+  quantity: string | null
+  category: string
+  estimated_price: number | null
+  notes: string | null
+  is_checked: boolean
+  checked_at: string | null
+  created_by_name?: string | null
+  checked_by_name?: string | null
+  created_at: string
+}
+
+export interface ShoppingListResponse {
+  items: ShoppingItem[]
+  summary: {
+    total: number
+    unchecked: number
+    checked: number
+    estimated_remaining: number
+  }
+}
+
+export const assistantApi = {
+  listReminders: async (status?: string) => {
+    const res = await apiClient.get<ApiEnvelope<ReminderItem[]>>('/assistant/reminders', {
+      params: status ? { status } : undefined,
+    })
+    return res.data.data
+  },
+  createReminder: async (payload: {
+    title: string
+    remind_at: string
+    repeat_type?: 'none' | 'daily' | 'weekly' | 'monthly'
+    notes?: string | null
+  }) => {
+    const res = await apiClient.post<ApiEnvelope<ReminderItem>>('/assistant/reminders', payload)
+    return res.data.data
+  },
+  updateReminder: async (
+    id: string,
+    payload: Partial<{
+      title: string
+      remind_at: string
+      repeat_type: 'none' | 'daily' | 'weekly' | 'monthly'
+      status: 'pending' | 'sent' | 'done' | 'cancelled'
+      notes: string | null
+    }>,
+  ) => {
+    const res = await apiClient.patch<ApiEnvelope<ReminderItem>>(`/assistant/reminders/${id}`, payload)
+    return res.data.data
+  },
+  deleteReminder: async (id: string) => {
+    const res = await apiClient.delete<ApiEnvelope<{ id: string; deleted: boolean }>>(`/assistant/reminders/${id}`)
+    return res.data.data
+  },
+  listShopping: async () => {
+    const res = await apiClient.get<ApiEnvelope<ShoppingListResponse>>('/assistant/shopping')
+    return res.data.data
+  },
+  addShopping: async (payload: {
+    name: string
+    quantity?: string | null
+    category?: string
+    estimated_price?: number | null
+    notes?: string | null
+  }) => {
+    const res = await apiClient.post<ApiEnvelope<ShoppingItem[]>>('/assistant/shopping', payload)
+    return res.data.data
+  },
+  updateShopping: async (
+    id: string,
+    payload: Partial<{
+      name: string
+      quantity: string | null
+      category: string
+      estimated_price: number | null
+      is_checked: boolean
+      notes: string | null
+    }>,
+  ) => {
+    const res = await apiClient.patch<ApiEnvelope<ShoppingItem>>(`/assistant/shopping/${id}`, payload)
+    return res.data.data
+  },
+  deleteShopping: async (id: string) => {
+    const res = await apiClient.delete<ApiEnvelope<{ id: string; deleted: boolean }>>(`/assistant/shopping/${id}`)
+    return res.data.data
+  },
+  clearCheckedShopping: async () => {
+    const res = await apiClient.post<ApiEnvelope<{ cleared: number }>>('/assistant/shopping/clear-checked')
+    return res.data.data
+  },
+}
+
+export interface ShortcutStatusResponse {
+  configured: boolean
+  token_prefix: string | null
+  created_at: string | null
+  endpoint_url: string
+}
+
+export const shortcutsApi = {
+  status: async () => {
+    const res = await apiClient.get<ApiEnvelope<ShortcutStatusResponse>>('/shortcuts/status')
+    return res.data.data
+  },
+  generateToken: async () => {
+    const res = await apiClient.post<ApiEnvelope<ShortcutStatusResponse & { token: string }>>('/shortcuts/token')
+    return res.data.data
+  },
+  revokeToken: async () => {
+    const res = await apiClient.delete<ApiEnvelope<{ revoked: boolean }>>('/shortcuts/token')
+    return res.data.data
+  },
+  testQuickLog: async (token: string, text: string) => {
+    const res = await apiClient.post<
+      ApiEnvelope<{ reply: string; spoken_reply: string; created_transaction_ids: string[] }>
+    >('/shortcuts/quick-log', { text }, { headers: { 'X-Shortcut-Token': token } })
+    return res.data.data
+  },
+}
