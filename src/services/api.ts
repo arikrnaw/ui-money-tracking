@@ -808,7 +808,7 @@ export interface ReminderItem {
   title: string
   notes: string | null
   remind_at: string
-  repeat_type: 'none' | 'daily' | 'weekly' | 'monthly'
+  repeat_type: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly'
   target_channel: 'personal' | 'group' | 'both'
   status: 'pending' | 'sent' | 'done' | 'cancelled'
   last_sent_at: string | null
@@ -851,7 +851,7 @@ export const assistantApi = {
   createReminder: async (payload: {
     title: string
     remind_at: string
-    repeat_type?: 'none' | 'daily' | 'weekly' | 'monthly'
+    repeat_type?: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly'
     notes?: string | null
   }) => {
     const res = await apiClient.post<ApiEnvelope<ReminderItem>>('/assistant/reminders', payload)
@@ -862,7 +862,7 @@ export const assistantApi = {
     payload: Partial<{
       title: string
       remind_at: string
-      repeat_type: 'none' | 'daily' | 'weekly' | 'monthly'
+      repeat_type: 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly'
       status: 'pending' | 'sent' | 'done' | 'cancelled'
       notes: string | null
     }>,

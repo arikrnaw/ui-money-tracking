@@ -27,6 +27,7 @@ const REPEAT_LABELS: Record<ReminderItem['repeat_type'], string> = {
   daily: 'Harian',
   weekly: 'Mingguan',
   monthly: 'Bulanan',
+  yearly: 'Tahunan',
 }
 
 function formatRp(val: number | null | undefined): string {
@@ -438,6 +439,7 @@ export function AssistantPage() {
                 <option value="daily">Rutin Harian</option>
                 <option value="weekly">Rutin Mingguan</option>
                 <option value="monthly">Rutin Bulanan</option>
+                <option value="yearly">Rutin Tahunan</option>
               </select>
               <GlassButton
                 type="submit"
