@@ -32,6 +32,7 @@ interface AiKeyConfigCardProps {
 const SOURCE_LABELS: Record<AiStatusResponse['active_source'], { label: string; variant: 'success' | 'info' | 'warning' | 'default' }> = {
   household: { label: 'Aktif: Key Keluarga', variant: 'success' },
   user: { label: 'Aktif: Key Pribadi', variant: 'success' },
+  ai_hub: { label: 'Aktif: AI Hub Terpusat', variant: 'info' },
   server: { label: 'Aktif: Key Default Server', variant: 'info' },
   none: { label: 'Belum Ada Key AI', variant: 'warning' },
 }
@@ -114,7 +115,9 @@ export function AiKeyConfigCard({ defaultScope = 'user', lockedScope }: AiKeyCon
     onError: (err) => toast.error(getErrorMessage(err)),
   })
 
-  const sourceBadge = status ? SOURCE_LABELS[status.active_source] : SOURCE_LABELS.none
+  const sourceBadge = status
+    ? (SOURCE_LABELS[status.active_source] || SOURCE_LABELS.server)
+    : SOURCE_LABELS.none
 
   return (
     <GlassCard className="p-5 space-y-4">

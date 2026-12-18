@@ -536,7 +536,12 @@ export interface AiHouseholdScopeConfig extends AiScopeConfig {
 }
 
 export interface AiStatusResponse {
-  active_source: 'household' | 'user' | 'server' | 'none'
+  active_source: 'household' | 'user' | 'ai_hub' | 'server' | 'none'
+  ai_hub?: {
+    enabled: boolean
+    url: string | null
+    fallback_legacy: boolean
+  }
   server_fallback_enabled: boolean
   server_has_key: boolean
   primary_provider: 'gemini' | 'openai'
