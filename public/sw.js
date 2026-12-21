@@ -1,7 +1,9 @@
-const CACHE_NAME = 'chilo-money-v3'
+const CACHE_NAME = 'chilo-money-v5'
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',
+  '/icons/chilo-mark.png',
+  '/icons/favicon.png',
   '/icons/apple-touch-icon.png',
   '/icons/icon-192.png',
   '/icons/icon-512.png',

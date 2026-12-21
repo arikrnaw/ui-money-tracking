@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { ArrowRight, Lock, Mail, User, Wallet } from 'lucide-react'
+import { ArrowRight, Lock, Mail, User } from 'lucide-react'
 import { toast } from 'sonner'
 import { authApi } from '@/services/api'
 import { useAuthStore } from '@/stores/auth.store'
@@ -131,9 +131,11 @@ export function LoginPage() {
       <TahoeBackdrop />
       <div className="relative z-10 w-full max-w-md space-y-5">
         <div className="flex flex-col items-center text-center">
-          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#10b981] to-[#047857] text-white shadow-[0_12px_30px_rgba(5,150,105,0.45),inset_0_1px_0_rgba(255,255,255,0.4)]">
-            <Wallet className="h-7 w-7" />
-          </div>
+          <img
+            src="/icons/chilo-mark.png"
+            alt="Chilo Money"
+            className="mb-2 h-24 w-24 object-contain drop-shadow-[0_12px_26px_rgba(16,185,129,0.28)]"
+          />
           <h1 className="font-display text-2xl font-bold tracking-tight">Chilo Money</h1>
           <p className="mt-1 text-sm text-[var(--muted-foreground)]">
             Personal & Family Finance — Liquid Glass Edition

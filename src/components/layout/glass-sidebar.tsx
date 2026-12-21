@@ -2,7 +2,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog'
 import { NavLink, useLocation } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ChevronsUpDown, PanelLeftClose, PanelLeftOpen, Search, Wallet, X } from 'lucide-react'
+import { ChevronsUpDown, PanelLeftClose, PanelLeftOpen, Search, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { NAVIGATION_GROUPS } from '@/constants/navigation'
 import { useUIStore } from '@/stores/ui.store'
@@ -23,9 +23,11 @@ import {
 
 function BrandMark() {
   return (
-    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#10b981] to-[#047857] text-white shadow-[0_4px_14px_rgba(5,150,105,0.4),inset_0_1px_0_rgba(255,255,255,0.4)]">
-      <Wallet className="h-4 w-4" aria-hidden="true" />
-    </div>
+    <img
+      src="/icons/chilo-mark.png"
+      alt="Chilo Money"
+      className="h-9 w-9 shrink-0 object-contain drop-shadow-[0_3px_10px_rgba(0,0,0,0.28)]"
+    />
   )
 }
 

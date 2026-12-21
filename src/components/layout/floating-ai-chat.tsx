@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  Bot,
   Check,
   ImagePlus,
   Loader2,
@@ -368,9 +367,11 @@ export function FloatingAiChat({
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-4 py-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-[var(--primary)]/18 text-[var(--primary)]">
-              <Bot className="h-4.5 w-4.5" />
-            </div>
+            <img
+              src="/icons/chilo-mark.png"
+              alt="Chilo AI"
+              className="h-9 w-9 shrink-0 object-contain drop-shadow-[0_2px_8px_rgba(0,0,0,0.24)]"
+            />
             <div className="min-w-0">
               <h3 className="truncate font-display text-sm font-semibold">Chilo AI Assistant</h3>
               <p className="truncate text-[11px] text-[var(--muted-foreground)]">
