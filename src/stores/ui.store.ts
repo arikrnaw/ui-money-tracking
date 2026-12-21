@@ -50,6 +50,7 @@ const BACKDROP_DIM_DARK_KEY = 'money-ui-backdrop-dim-dark'
 const CUSTOM_BACKDROP_KEY = 'money-ui-custom-backdrop'
 const DENSITY_KEY = 'money-ui-density'
 const PRIVACY_KEY = 'money-ui-privacy-mode'
+const CHILO_PET_KEY = 'money-ui-chilo-pet'
 
 function readStorage(key: string): string | null {
   try {
@@ -163,6 +164,7 @@ export interface UIState {
   customBackdropUrl?: string
   density: DensityMode
   privacyMode: boolean
+  chiloPetEnabled: boolean
   sidebarCollapsed: boolean
   mobileNavOpen: boolean
   commandMenuOpen: boolean
@@ -173,6 +175,7 @@ export interface UIState {
   setLocale: (locale: Locale) => void
   toggleLocale: () => void
   togglePrivacyMode: () => void
+  setChiloPetEnabled: (enabled: boolean) => void
   hydrateFromUser: (prefs?: UserUIPreferences | null) => void
   updateAppearance: (patch: {
     glassIntensity?: GlassIntensity
@@ -213,6 +216,7 @@ export const useUIStore = create<UIState>((set, get) => ({
   customBackdropUrl: readStorage(CUSTOM_BACKDROP_KEY) ?? undefined,
   density: initialDensity,
   privacyMode: readStorage(PRIVACY_KEY) === 'true',
+  chiloPetEnabled: readStorage(CHILO_PET_KEY) !== 'false',
   sidebarCollapsed: readStorage(SIDEBAR_KEY) === 'true',
   mobileNavOpen: false,
   commandMenuOpen: false,
@@ -343,6 +347,11 @@ export const useUIStore = create<UIState>((set, get) => ({
     const next = !get().sidebarCollapsed
     writeStorage(SIDEBAR_KEY, String(next))
     set({ sidebarCollapsed: next })
+  },
+
+  setChiloPetEnabled: (enabled) => {
+    writeStorage(CHILO_PET_KEY, String(enabled))
+    set({ chiloPetEnabled: enabled })
   },
 
   setMobileNavOpen: (open) => set({ mobileNavOpen: open }),

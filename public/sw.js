@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chilo-money-v5'
+const CACHE_NAME = 'chilo-money-v7'
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',
@@ -37,6 +37,7 @@ self.addEventListener('fetch', (event) => {
   if (
     url.pathname.startsWith('/assets/') ||
     url.pathname.startsWith('/icons/') ||
+    url.pathname.startsWith('/pets/') ||
     url.pathname.startsWith('/wallpapers/')
   ) {
     event.respondWith(

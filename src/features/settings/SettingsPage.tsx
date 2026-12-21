@@ -32,6 +32,8 @@ export function SettingsPage() {
     density,
     privacyMode,
     togglePrivacyMode,
+    chiloPetEnabled,
+    setChiloPetEnabled,
     updateAppearance,
   } = useUIStore()
 
@@ -562,6 +564,25 @@ export function SettingsPage() {
               ))}
             </div>
           </div>
+        </div>
+        {/* Chilo Cat Companion Toggle */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] p-3.5">
+          <div className="flex items-center gap-3 min-w-0">
+            <img src="/icons/chilo-mark.png" alt="Chilo" className="h-9 w-9 shrink-0 object-contain" />
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-[var(--foreground)]">Animasi Kucing Chilo di Bawah Layar</p>
+              <p className="text-[11px] text-[var(--muted-foreground)]">
+                Maskot kucing Chilo jalan-jalan, tidur, dan main koin di tepi bawah layar (bisa diklik untuk dielus).
+              </p>
+            </div>
+          </div>
+          <GlassButton
+            variant={chiloPetEnabled ? 'primary' : 'glass'}
+            size="sm"
+            onClick={() => setChiloPetEnabled(!chiloPetEnabled)}
+          >
+            {chiloPetEnabled ? 'Aktif' : 'Nonaktif'}
+          </GlassButton>
         </div>
       </GlassCard>
     </div>

@@ -4,6 +4,7 @@ import { GlassSidebar } from './glass-sidebar'
 import { GlassHeader } from './glass-header'
 import { TahoeBackdrop } from './tahoe-backdrop'
 import { FloatingRefreshButton } from './floating-refresh-button'
+import { ChiloPet } from './chilo-pet'
 import { GlassCommandMenu } from '@/components/glass/glass-command-menu'
 import { QuickTransactionDrawer } from '@/features/transactions/QuickTransactionDrawer'
 import { useUIStore } from '@/stores/ui.store'
@@ -34,6 +35,7 @@ export function AppShell() {
           </main>
         </div>
       </div>
+      <ChiloPet />
       <FloatingRefreshButton />
       <GlassCommandMenu />
       <QuickTransactionDrawer open={quickTxOpen} onOpenChange={setQuickTxOpen} />
