@@ -1,6 +1,6 @@
-# ui-money-tracking — Vitra Money
+# ui-money-tracking — Chilo Money
 
-Aplikasi web **Personal & Family Finance Money Tracking** untuk backend `api-money-tracking` dengan sistem desain **Vitra — Liquid Glass Admin**.
+Aplikasi web **Personal & Family Finance Money Tracking** untuk backend `api-money-tracking` dengan sistem desain **Chilo — Liquid Glass Admin**.
 
 ## Menjalankan Lokal
 

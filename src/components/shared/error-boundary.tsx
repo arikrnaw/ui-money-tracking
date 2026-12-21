@@ -6,7 +6,7 @@ import type { Locale } from '@/constants/wallpapers'
 
 function getCurrentLocale(): Locale {
   try {
-    return localStorage.getItem('vitra-locale') === 'en' ? 'en' : 'id'
+    return localStorage.getItem('chilo-locale') === 'en' ? 'en' : 'id'
   } catch {
     return 'id'
   }

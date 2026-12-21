@@ -158,8 +158,8 @@ export function SettingsPage() {
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Pengaturan & Studio Tampilan Vitra"
-        description="Kelola profil akun, keamanan password, privasi nominal, dan kustomisasi penuh Liquid Glass Vitra."
+        title="Pengaturan & Studio Tampilan Chilo"
+        description="Kelola profil akun, keamanan password, privasi nominal, dan kustomisasi penuh Liquid Glass Chilo."
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -323,7 +323,7 @@ export function SettingsPage() {
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             <GlassBadge variant={aiStatus?.providers.gemini.configured ? 'success' : 'default'}>
-              Gemini ({aiStatus?.providers.gemini.model || 'gemini-2.5-flash'})
+              Gemini ({aiStatus?.providers.gemini.model || 'gemini-3.5-flash-lite'})
             </GlassBadge>
             <GlassBadge variant={aiStatus?.providers.openai.configured ? 'info' : 'default'}>
               Fallback OpenAI ({aiStatus?.providers.openai.model || 'gpt-4o-mini'})
@@ -369,11 +369,11 @@ export function SettingsPage() {
         )}
       </GlassCard>
 
-      {/* Vitra Liquid Glass Appearance Studio */}
+      {/* Chilo Liquid Glass Appearance Studio */}
       <GlassCard className="p-5 space-y-6">
         <div className="flex items-center gap-2">
           <Palette className="h-4 w-4 text-[var(--primary)]" />
-          <h2 className="font-display text-base font-semibold">Vitra — Liquid Glass Appearance Studio</h2>
+          <h2 className="font-display text-base font-semibold">Chilo — Liquid Glass Appearance Studio</h2>
         </div>
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">

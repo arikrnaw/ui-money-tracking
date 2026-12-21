@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vitra-money-v2'
+const CACHE_NAME = 'chilo-money-v3'
 const PRECACHE_URLS = [
   '/',
   '/manifest.webmanifest',
@@ -64,10 +64,10 @@ self.addEventListener('fetch', (event) => {
 // Web Push Notification handler (Safari iOS 16.4+ PWA, Android, Desktop)
 self.addEventListener('push', (event) => {
   let data = {
-    title: 'Vitra Money',
+    title: 'Chilo Money',
     body: 'Ada pembaruan keuangan baru untuk kamu.',
     url: '/',
-    tag: 'vitra-money',
+    tag: 'chilo-money',
     icon: '/icons/icon-192.png',
     badge: '/icons/icon-192.png',
   }
@@ -87,7 +87,7 @@ self.addEventListener('push', (event) => {
       body: data.body,
       icon: data.icon || '/icons/icon-192.png',
       badge: data.badge || '/icons/icon-192.png',
-      tag: data.tag || 'vitra-money',
+      tag: data.tag || 'chilo-money',
       renotify: true,
       data: { url: data.url || '/' },
     })

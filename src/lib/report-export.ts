@@ -32,7 +32,7 @@ export function exportReportToExcel(
 
   // Sheet 1: Ringkasan
   const summaryRows: Array<Array<string | number>> = [
-    ['LAPORAN KEUANGAN — VITRA MONEY'],
+    ['LAPORAN KEUANGAN — CHILO MONEY'],
     ['Buku Kas', report.household_name],
     ['Periode', periodLabel],
     ['Mata Uang', report.currency],
@@ -152,7 +152,7 @@ export function exportReportToExcel(
   ]
   XLSX.utils.book_append_sheet(wb, wsTx, 'Transaksi')
 
-  const filename = `Laporan-Vitra-Money-${safeFilename(periodLabel)}.xlsx`
+  const filename = `Laporan-Chilo-Money-${safeFilename(periodLabel)}.xlsx`
   XLSX.writeFile(wb, filename)
 }
 
@@ -333,7 +333,7 @@ export function exportReportToPdf(
 <body>
   <div class="header">
     <div>
-      <div class="brand">Vitra Money — Laporan Keuangan</div>
+      <div class="brand">Chilo Money — Laporan Keuangan</div>
       <div class="subtitle">${escapeHtml(report.household_name)} · Periode: <strong>${escapeHtml(periodLabel)}</strong></div>
     </div>
     <div class="meta">
@@ -411,7 +411,7 @@ export function exportReportToPdf(
   </table>
 
   <div class="footer">
-    <span>Vitra Money — Personal &amp; Family Finance</span>
+    <span>Chilo Money — Personal &amp; Family Finance</span>
     <span>${escapeHtml(periodLabel)}</span>
   </div>
 </body>

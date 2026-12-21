@@ -29,7 +29,7 @@ const DICT: Record<Locale, Record<string, string>> = {
     'nav.household': 'Keluarga & Buku Kas',
     'nav.householdDesc': 'Kelola buku kas bersama, anggota & riwayat aktivitas',
     'nav.settings': 'Pengaturan',
-    'nav.settingsDesc': 'Profil akun, keamanan & tampilan Vitra Liquid Glass',
+    'nav.settingsDesc': 'Profil akun, keamanan & tampilan Chilo Liquid Glass',
 
     'common.search': 'Cari menu...',
     'common.searchQuick': 'Pencarian cepat',
@@ -80,7 +80,7 @@ const DICT: Record<Locale, Record<string, string>> = {
     'lang.en': 'English',
     'lang.switchTo': 'Ganti bahasa ke {lang}',
 
-    'wallpaper.title': 'Wallpaper & Kaca Vitra',
+    'wallpaper.title': 'Wallpaper & Kaca Chilo',
     'wallpaper.subtitle': 'Kustomisasi latar belakang dan efek Liquid Glass',
     'wallpaper.uploadPhoto': 'Upload Foto Kustom',
     'wallpaper.invalidFile': 'Format gambar tidak valid atau terlalu besar (maks 4MB).',
@@ -121,7 +121,7 @@ const DICT: Record<Locale, Record<string, string>> = {
     'nav.household': 'Family & Households',
     'nav.householdDesc': 'Shared books, family members & activity logs',
     'nav.settings': 'Settings',
-    'nav.settingsDesc': 'Account profile, security & Vitra Liquid Glass studio',
+    'nav.settingsDesc': 'Account profile, security & Chilo Liquid Glass studio',
 
     'common.search': 'Search menu...',
     'common.searchQuick': 'Quick search',
@@ -172,7 +172,7 @@ const DICT: Record<Locale, Record<string, string>> = {
     'lang.en': 'English',
     'lang.switchTo': 'Switch language to {lang}',
 
-    'wallpaper.title': 'Vitra Wallpaper & Glass',
+    'wallpaper.title': 'Chilo Wallpaper & Glass',
     'wallpaper.subtitle': 'Customize backdrop and Liquid Glass refraction',
     'wallpaper.uploadPhoto': 'Upload Custom Photo',
     'wallpaper.invalidFile': 'Invalid image format or file too large (max 4MB).',

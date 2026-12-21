@@ -267,7 +267,7 @@ export function WaNotificationsCard() {
         {iosBrowserNeedsInstall && (
           <div className="rounded-xl border border-[var(--warning-border)] bg-[var(--warning-surface)] px-3 py-2 text-[11px] text-[var(--warning)]">
             <strong>Khusus iPhone / iPad:</strong> Safari mewajibkan aplikasi dipasang ke Home Screen dulu agar Push aktif.
-            Ketuk tombol <strong>Share (↑)</strong> di Safari → pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong> → buka Vitra Money dari ikon baru tersebut, lalu tekan <strong>Aktifkan Push</strong> di sini.
+            Ketuk tombol <strong>Share (↑)</strong> di Safari → pilih <strong>Tambah ke Layar Utama (Add to Home Screen)</strong> → buka Chilo Money dari ikon baru tersebut, lalu tekan <strong>Aktifkan Push</strong> di sini.
           </div>
         )}
 

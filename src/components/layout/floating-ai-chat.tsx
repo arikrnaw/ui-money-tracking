@@ -331,7 +331,7 @@ export function FloatingAiChat({
           <button
             type="button"
             onClick={() => onOpenChange(true)}
-            aria-label="Buka Asisten AI Vitra Money"
+            aria-label="Buka Asisten AI Chilo Money"
             className={cn(
               'glass-button-primary relative flex h-12 w-12 items-center justify-center rounded-full shadow-[0_12px_30px_rgba(5,150,105,0.42)] transition-transform duration-150 hover:scale-105 active:scale-95 cursor-pointer',
               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)]',
@@ -372,7 +372,7 @@ export function FloatingAiChat({
               <Bot className="h-4.5 w-4.5" />
             </div>
             <div className="min-w-0">
-              <h3 className="truncate font-display text-sm font-semibold">Vitra AI Assistant</h3>
+              <h3 className="truncate font-display text-sm font-semibold">Chilo AI Assistant</h3>
               <p className="truncate text-[11px] text-[var(--muted-foreground)]">
                 {aiUnconfigured
                   ? 'API Key AI belum diatur'

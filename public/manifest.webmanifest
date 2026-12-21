@@ -1,7 +1,7 @@
 {
-  "name": "Vitra Money — Personal & Family Finance",
-  "short_name": "Vitra Money",
-  "description": "Catat pemasukan, pengeluaran, dompet, budget, tabungan, dan hutang/piutang keluarga dengan desain Vitra Liquid Glass.",
+  "name": "Chilo Money — Personal & Family Finance",
+  "short_name": "Chilo Money",
+  "description": "Catat pemasukan, pengeluaran, dompet, budget, tabungan, dan hutang/piutang keluarga dengan desain Chilo Liquid Glass.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

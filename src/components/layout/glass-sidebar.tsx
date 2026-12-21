@@ -67,7 +67,7 @@ function SidebarContent({
           {!collapsed && (
             <div className="min-w-0">
               <span className="block font-display text-sm font-semibold tracking-tight text-[var(--foreground)] whitespace-nowrap">
-                Vitra Money
+                Chilo Money
               </span>
               <span className="block text-[11px] text-[var(--muted-foreground)] whitespace-nowrap">
                 Personal & Family Finance

@@ -134,7 +134,7 @@ export function LoginPage() {
           <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#10b981] to-[#047857] text-white shadow-[0_12px_30px_rgba(5,150,105,0.45),inset_0_1px_0_rgba(255,255,255,0.4)]">
             <Wallet className="h-7 w-7" />
           </div>
-          <h1 className="font-display text-2xl font-bold tracking-tight">Vitra Money</h1>
+          <h1 className="font-display text-2xl font-bold tracking-tight">Chilo Money</h1>
           <p className="mt-1 text-sm text-[var(--muted-foreground)]">
             Personal & Family Finance — Liquid Glass Edition
           </p>

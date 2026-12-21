@@ -21,7 +21,7 @@ import { GlassButton, GlassCard, GlassInput } from '@/components/glass/glass-sur
 import { GlassBadge } from '@/components/glass/glass-data-display'
 import { cn } from '@/lib/utils'
 
-const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.0-flash']
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash']
 const OPENAI_MODELS = ['gpt-4o-mini', 'gpt-4o', 'gpt-4.1-mini']
 
 interface AiKeyConfigCardProps {
@@ -44,7 +44,7 @@ export function AiKeyConfigCard({ defaultScope = 'user', lockedScope }: AiKeyCon
   const [scope, setScope] = useState<'user' | 'household'>(lockedScope || defaultScope)
   const [primaryProvider, setPrimaryProvider] = useState<'gemini' | 'openai'>('gemini')
   const [geminiKey, setGeminiKey] = useState('')
-  const [geminiModel, setGeminiModel] = useState('gemini-2.5-flash')
+  const [geminiModel, setGeminiModel] = useState('gemini-3.5-flash-lite')
   const [openaiKey, setOpenaiKey] = useState('')
   const [openaiModel, setOpenaiModel] = useState('gpt-4o-mini')
   const [showGeminiKey, setShowGeminiKey] = useState(false)
@@ -61,7 +61,7 @@ export function AiKeyConfigCard({ defaultScope = 'user', lockedScope }: AiKeyCon
   useEffect(() => {
     if (!activeScopeData) return
     setPrimaryProvider(activeScopeData.primary_provider || 'gemini')
-    setGeminiModel(activeScopeData.gemini.model || 'gemini-2.5-flash')
+    setGeminiModel(activeScopeData.gemini.model || 'gemini-3.5-flash-lite')
     setOpenaiModel(activeScopeData.openai.model || 'gpt-4o-mini')
     setGeminiKey('')
     setOpenaiKey('')
@@ -224,7 +224,7 @@ export function AiKeyConfigCard({ defaultScope = 'user', lockedScope }: AiKeyCon
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-[var(--muted-foreground)]">Model Gemini</label>
             <select
-              value={GEMINI_MODELS.includes(geminiModel) ? geminiModel : 'gemini-2.5-flash'}
+              value={GEMINI_MODELS.includes(geminiModel) ? geminiModel : 'gemini-3.5-flash-lite'}
               disabled={!canEdit || isLoading}
               onChange={(e) => setGeminiModel(e.target.value)}
               className="glass-input h-9.5 w-full rounded-xl px-3 text-xs text-[var(--foreground)] disabled:opacity-50"
