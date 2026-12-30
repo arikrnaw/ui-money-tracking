@@ -539,7 +539,7 @@ export interface AiStatusResponse {
   active_source: 'household' | 'user' | 'ai_hub' | 'server' | 'none'
   ai_hub?: {
     enabled: boolean
-    url: string | null
+    url?: string | null
     fallback_legacy: boolean
   }
   server_fallback_enabled: boolean
@@ -613,7 +613,7 @@ export const aiApi = {
         reply: string
         has_pending_draft?: boolean
       }>
-    >('/webhooks/waha/simulate', { text })
+    >('/webhooks/whatsapp/simulate', { text })
     return res.data.data
   },
   chatHistory: async () => {

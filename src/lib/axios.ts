@@ -96,7 +96,7 @@ export function getErrorMessage(err: unknown, fallback = 'Terjadi kesalahan.') {
     const msg = err.response?.data?.error?.message
     if (msg) return msg
     if (err.code === 'ERR_NETWORK') {
-      return `Tidak bisa terhubung ke api-money-tracking (${BASE_URL}). Pastikan backend berjalan.`
+      return 'Tidak dapat terhubung ke layanan. Periksa koneksi internet kamu dan coba lagi.'
     }
   }
   if (err instanceof Error) return err.message

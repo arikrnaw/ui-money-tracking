@@ -46,7 +46,7 @@ export function SystemStatusGuard({ children }: { children: React.ReactNode }) {
 
     socket.on('system:settings', (nextSettings: Partial<SystemRuntimeStatus>) => {
       queryClient.setQueryData<SystemRuntimeStatus | undefined>(['system', 'runtime-status'], (prev) => ({
-        app_name: prev?.app_name || 'api-money-tracking',
+        app_name: prev?.app_name || 'Chilo Money',
         env: prev?.env || 'production',
         server_time: new Date().toISOString(),
         maintenance_mode: nextSettings.maintenance_mode || prev?.maintenance_mode || { enabled: false, message: '' },

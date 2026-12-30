@@ -350,7 +350,7 @@ export function WalletsPage() {
         open={Boolean(deleting)}
         onOpenChange={(o) => !o && setDeleting(null)}
         title="Hapus Dompet?"
-        description={`Dompet "${deleting?.name}" akan dihapus (soft delete).`}
+        description={`Dompet "${deleting?.name}" akan dihapus dari daftar aktif.`}
         variant="destructive"
         loading={deleteMutation.isPending}
         onConfirm={() => { if (deleting) deleteMutation.mutate(deleting.id) }}

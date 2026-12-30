@@ -376,8 +376,8 @@ export function FloatingAiChat({
               <h3 className="truncate font-display text-sm font-semibold">Chilo AI Assistant</h3>
               <p className="truncate text-[11px] text-[var(--muted-foreground)]">
                 {aiUnconfigured
-                  ? 'API Key AI belum diatur'
-                  : `Aktif · ${aiStatus?.primary_provider === 'openai' ? 'OpenAI' : 'Gemini'} · Catat & Scan Struk`}
+                  ? 'Asisten AI belum aktif'
+                  : 'Aktif · Catat Transaksi & Scan Struk'}
               </p>
             </div>
           </div>
@@ -405,10 +405,10 @@ export function FloatingAiChat({
           </div>
         </div>
 
-        {/* Warning banner if BYOK AI key not configured */}
+        {/* Warning banner if AI is not configured */}
         {aiUnconfigured && (
           <div className="flex items-center justify-between gap-2 border-b border-[var(--warning-border)] bg-[var(--warning-surface)] px-4 py-2 text-xs text-[var(--warning)]">
-            <span>API Key Gemini/OpenAI belum diatur.</span>
+            <span>Pengaturan AI belum dikonfigurasi.</span>
             <button
               type="button"
               onClick={() => {

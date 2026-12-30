@@ -181,7 +181,7 @@ export function SettingsPage() {
               <GlassInput value={fullName} onChange={(e) => setFullName(e.target.value)} />
             </div>
             <div className="space-y-1">
-              <label className="text-xs text-[var(--muted-foreground)]">Nomor WhatsApp (untuk Bot WAHA + AI)</label>
+              <label className="text-xs text-[var(--muted-foreground)]">Nomor WhatsApp (untuk Asisten WhatsApp &amp; AI)</label>
               <GlassInput
                 placeholder="cth. 6281234567890 atau 081234567890"
                 value={whatsappPhone}
@@ -313,24 +313,23 @@ export function SettingsPage() {
       {/* Siri Shortcut & iPhone Back-Tap */}
       <SiriShortcutCard />
 
-      {/* BYOK AI API Key Configuration (Per Akun & Per Keluarga) */}
+      {/* Konfigurasi API Key AI Sendiri (Per Akun & Per Keluarga) */}
       <AiKeyConfigCard defaultScope="user" />
 
-      {/* WhatsApp AI Assistant (WAHA + Gemini -> OpenAI Fallback) */}
+      {/* WhatsApp AI Assistant */}
       <GlassCard className="p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Bot className="h-4 w-4 text-[var(--primary)]" />
-            <h2 className="font-display text-base font-semibold">WhatsApp AI Assistant (WAHA + Gemini / OpenAI)</h2>
+            <h2 className="font-display text-base font-semibold">WhatsApp AI Assistant</h2>
           </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <GlassBadge variant={aiStatus?.providers.gemini.configured ? 'success' : 'default'}>
-              Gemini ({aiStatus?.providers.gemini.model || 'gemini-3.5-flash-lite'})
-            </GlassBadge>
-            <GlassBadge variant={aiStatus?.providers.openai.configured ? 'info' : 'default'}>
-              Fallback OpenAI ({aiStatus?.providers.openai.model || 'gpt-4o-mini'})
-            </GlassBadge>
-          </div>
+          {aiStatus && (
+            <div className="flex flex-wrap items-center gap-1.5">
+              <GlassBadge variant={aiStatus.active_source !== 'none' ? 'success' : 'warning'}>
+                {aiStatus.active_source !== 'none' ? 'AI Aktif' : 'AI Belum Aktif'}
+              </GlassBadge>
+            </div>
+          )}
         </div>
 
         <p className="text-xs text-[var(--muted-foreground)]">

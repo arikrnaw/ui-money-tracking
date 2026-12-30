@@ -87,7 +87,7 @@ export function LoginPage() {
           navigate('/', { replace: true })
         })
         .catch((err) => {
-          toast.error(getErrorMessage(err, 'Gagal menyelesaikan login OAuth.'))
+          toast.error(getErrorMessage(err, 'Gagal menyelesaikan login dengan Google.'))
           setOauthExchanging(false)
         })
     }

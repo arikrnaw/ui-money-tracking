@@ -175,7 +175,7 @@ export function QuickTransactionDrawer({ open, onOpenChange, initialTx }: QuickT
       open={open}
       onOpenChange={onOpenChange}
       title={initialTx ? 'Ubah Transaksi' : 'Catat Transaksi'}
-      description="Saldo dompet otomatis ter-update secara atomik."
+      description="Saldo dompet akan diperbarui otomatis."
       footer={
         <div className="flex w-full justify-end gap-2 sm:w-auto">
           <GlassButton variant="glass" onClick={() => onOpenChange(false)} className="flex-1 sm:flex-initial">

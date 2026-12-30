@@ -32,8 +32,8 @@ interface AiKeyConfigCardProps {
 const SOURCE_LABELS: Record<AiStatusResponse['active_source'], { label: string; variant: 'success' | 'info' | 'warning' | 'default' }> = {
   household: { label: 'Aktif: Key Keluarga', variant: 'success' },
   user: { label: 'Aktif: Key Pribadi', variant: 'success' },
-  ai_hub: { label: 'Aktif: AI Hub Terpusat', variant: 'info' },
-  server: { label: 'Aktif: Key Default Server', variant: 'info' },
+  ai_hub: { label: 'Aktif: AI Bawaan Chilo', variant: 'info' },
+  server: { label: 'Aktif: AI Bawaan Chilo', variant: 'info' },
   none: { label: 'Belum Ada Key AI', variant: 'warning' },
 }
 
@@ -127,14 +127,14 @@ export function AiKeyConfigCard({ defaultScope = 'user', lockedScope }: AiKeyCon
             <KeyRound className="h-4 w-4 text-[var(--primary)]" />
             <h2 className="font-display text-base font-semibold">
               {lockedScope === 'household'
-                ? 'API Key AI Buku Kas / Keluarga (BYOK)'
-                : 'API Key AI Sendiri (BYOK — Per Akun & Per Keluarga)'}
+                ? 'API Key AI Buku Kas / Keluarga'
+                : 'API Key AI Sendiri (Per Akun & Per Keluarga)'}
             </h2>
           </div>
           <p className="text-xs text-[var(--muted-foreground)]">
             Gunakan API Key Gemini (gratis) atau OpenAI milik sendiri. Prioritas otomatis:{' '}
             <span className="font-medium text-[var(--foreground)]">
-              Key Keluarga → Key Pribadi{status?.server_fallback_enabled ? ' → Key Server' : ''}
+              Key Keluarga → Key Pribadi{status?.server_fallback_enabled ? ' → AI Bawaan Chilo' : ''}
             </span>
             .
           </p>
@@ -237,7 +237,7 @@ export function AiKeyConfigCard({ defaultScope = 'user', lockedScope }: AiKeyCon
             </select>
           </div>
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-[var(--muted-foreground)]">Model OpenAI (Fallback)</label>
+            <label className="text-xs font-medium text-[var(--muted-foreground)]">Model OpenAI (Cadangan)</label>
             <select
               value={OPENAI_MODELS.includes(openaiModel) ? openaiModel : 'gpt-4o-mini'}
               disabled={!canEdit || isLoading}
@@ -307,7 +307,7 @@ export function AiKeyConfigCard({ defaultScope = 'user', lockedScope }: AiKeyCon
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label className="text-xs font-medium text-[var(--muted-foreground)]">
-              OpenAI API Key (Opsional / Fallback Otomatis)
+              OpenAI API Key (Opsional / Cadangan Otomatis)
             </label>
             {activeScopeData?.openai.configured && (
               <div className="flex items-center gap-2">
@@ -357,7 +357,7 @@ export function AiKeyConfigCard({ defaultScope = 'user', lockedScope }: AiKeyCon
         {canEdit && (
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
             <p className="text-[11px] text-[var(--muted-foreground)]">
-              Key disimpan terenkripsi AES-256-GCM di server dan tidak pernah ditampilkan utuh lagi.
+              Key disimpan secara terenkripsi dengan aman dan tidak pernah ditampilkan utuh lagi.
             </p>
             <div className="flex flex-wrap items-center gap-2">
               <GlassButton

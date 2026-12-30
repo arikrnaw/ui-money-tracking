@@ -144,7 +144,7 @@ export function WaNotificationsCard() {
 
   const handleEnablePush = async () => {
     if (!pushStatus?.vapid_public_key) {
-      toast.error('Server belum mengatur VAPID_PUBLIC_KEY & VAPID_PRIVATE_KEY di .env.')
+      toast.error('Notifikasi Push belum tersedia saat ini.')
       return
     }
     setPushBusy(true)
@@ -279,7 +279,7 @@ export function WaNotificationsCard() {
 
         {pushStatus && !pushStatus.configured && (
           <p className="text-[11px] text-[var(--warning)]">
-            Web Push belum dikonfigurasi di server. Isi <code>VAPID_PUBLIC_KEY</code> &amp; <code>VAPID_PRIVATE_KEY</code> di file <code>.env</code> backend.
+            Notifikasi Push belum tersedia saat ini. Kamu tetap bisa menerima notifikasi lewat Lonceng Aplikasi &amp; WhatsApp.
           </p>
         )}
 
